@@ -6,36 +6,283 @@
 /* 1. Estrutura base da página */
 body {
     background-color: #f4f6f9;
-    color: #212529;
+    color: #282421;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
-/* 2. Página de autenticação (login) */
+/* 2. Página de autenticação com fundo dividido e tipografia Poppins */
 .pagina-login {
-    background-color: #1f2933;
+    font-family: "Poppins", sans-serif;
+    background-color: #751d0e;
+    background-image: url("assets/bg-restaurante.jpeg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
     justify-content: center;
 }
 
-/* 3. Formulário de login reutilizado e adaptado para ser responsive */
+/* 3. Formulário de login centrado e responsive */
 .AulaForm {
     width: 100%;
-    max-width: 380px;
-    padding: 28px;
+    max-width: 500px;
+    padding: 50px 44px 44px 44px;
 }
 
-/* 4. Cartão visual do formulário de login */
+/* 4. Cartão estilo ementa artesanal integrado na paleta do background */
 .login-card {
-    background-color: #ffffff;
-    border-radius: 12px;
-    border-top: 5px solid #b83227;
+    position: relative;
+    background-color: #fff6e3;
+    background-image: linear-gradient(180deg, #fffaf0 0%, #ffeec8 100%);
+    color: #282421;
+    border: 3px solid #751d0e;
+    border-radius: 16px;
+    box-shadow: 0 20px 45px rgba(40, 36, 33, 0.42);
 }
 
-/* 5. Logótipo na página de login */
+/* 4.1. Aba/fita decorativa bordô no topo central do cartão */
+.fita-topo {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 150px;
+    height: 22px;
+    transform: translateX(-50%);
+    background-color: #751d0e;
+    border: 2px solid #c88f58;
+    border-radius: 6px 6px 12px 12px;
+    box-shadow: 0 4px 10px rgba(40, 36, 33, 0.3);
+    z-index: 3;
+}
+
+/* 4.2. Moldura interior dupla em castanho-dourado */
+.moldura-ementa {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    border: 1.5px solid #c88f58;
+    border-radius: 10px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.canto-ementa {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff7e6;
+}
+
+.canto-ementa svg {
+    width: 15px;
+    height: 15px;
+    fill: #c88f58;
+}
+
+.canto-tl {
+    top: 6px;
+    left: 6px;
+}
+
+.canto-tr {
+    top: 6px;
+    right: 6px;
+}
+
+.canto-bl {
+    bottom: 6px;
+    left: 6px;
+}
+
+.canto-br {
+    bottom: 6px;
+    right: 6px;
+}
+
+.login-conteudo {
+    position: relative;
+    z-index: 2;
+}
+
+/* 5. Logótipo e título combinado (Pacifico + Anton) */
 .login-logo {
-    max-width: 210px;
+    max-width: 165px;
     height: auto;
+}
+
+.titulo-login {
+    line-height: 1.2;
+    color: #751d0e;
+}
+
+.titulo-cursivo {
+    font-family: "Pacifico", cursive;
+    font-size: 2rem;
+    font-weight: 400;
+    color: #751d0e;
+    margin-right: 4px;
+}
+
+.titulo-impacto {
+    font-family: "Anton", sans-serif;
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    color: #751d0e;
+}
+
+.subtitulo-login {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #5c4033;
+}
+
+/* 5.1. Medalhão central em laranja com aro bordô */
+.avatar-circulo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background-color: #f5a000;
+    border: 3px solid #f5a000;
+    box-shadow: inset 0 0 0 2px #751d0e, 0 8px 18px rgba(117, 29, 14, 0.28);
+}
+
+.icone-avatar-svg {
+    width: 44px;
+    height: 44px;
+    fill: #ffffff;
+}
+
+/* 5.2. Etiquetas horizontais e campos com ícone à direita */
+.label-horizontal {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #282421;
+}
+
+.campo-com-icone {
+    position: relative;
+}
+
+.input-limpo {
+    background-color: #fffdf8;
+    border: 1.5px solid #c88f58;
+    border-radius: 10px;
+    padding: 10px 40px 10px 14px;
+    font-size: 0.92rem;
+    color: #282421;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-limpo::placeholder {
+    color: #9e7d5e;
+}
+
+.input-limpo:focus {
+    background-color: #ffffff;
+    border-color: #f5a000;
+    box-shadow: 0 0 0 0.22rem rgba(245, 160, 0, 0.26);
+    color: #282421;
+}
+
+.input-icone {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+}
+
+.input-icone svg {
+    width: 18px;
+    height: 18px;
+    fill: #c88f58;
+}
+
+/* 5.3. Alerta de erro integrado na paleta */
+.alerta-login {
+    background-color: #fde8e6;
+    border-color: #e8322b;
+    color: #751d0e;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+/* 5.4. Checkbox estilizada */
+.check-restaurante {
+    border: 1.5px solid #c88f58;
+    background-color: #fffdf8;
+    cursor: pointer;
+}
+
+.check-restaurante:checked {
+    background-color: #e8322b;
+    border-color: #751d0e;
+}
+
+.check-restaurante:focus {
+    border-color: #f5a000;
+    box-shadow: 0 0 0 0.2rem rgba(245, 160, 0, 0.28);
+}
+
+.label-check {
+    color: #282421;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* 5.5. Botão ENTRAR com fonte Anton e relevo em bordô */
+.btn-entrar {
+    font-family: "Anton", sans-serif;
+    background-color: #e8322b;
+    background-image: linear-gradient(180deg, #ef3f38 0%, #d4261f 100%);
+    border: 2px solid #751d0e;
+    border-radius: 30px;
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: 400;
+    letter-spacing: 1.6px;
+    padding: 9px 48px;
+    box-shadow: 0 4px 0 #751d0e, 0 8px 18px rgba(117, 29, 14, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+}
+
+.btn-entrar:hover,
+.btn-entrar:focus {
+    background-color: #c9251e;
+    background-image: linear-gradient(180deg, #e8322b 0%, #b31e18 100%);
+    border-color: #751d0e;
+    color: #ffe0a0;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #751d0e, 0 10px 20px rgba(117, 29, 14, 0.34);
+}
+
+.btn-entrar:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #751d0e, 0 4px 10px rgba(117, 29, 14, 0.24);
+}
+
+@media (max-width: 576px) {
+    .AulaForm {
+        padding: 44px 26px 36px 26px;
+    }
+
+    .titulo-cursivo,
+    .titulo-impacto {
+        font-size: 1.65rem;
+    }
 }
 
 /* 6. Barra de navegação principal do Restaurante Inteligente */
@@ -64,7 +311,6 @@ body {
 .navbar-restaurante .nav-link.active {
     color: #ffffff;
     text-decoration: underline;
-
 }
 
 /* 9. Botão de menu mobile visível sobre fundo escuro */

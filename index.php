@@ -16,12 +16,14 @@ if (isset($_SESSION['username'])) {
 }
 
 $erro_login = '';
-$username_introduzido = '';
+$username_introduzido = $_COOKIE['restaurante_user'] ?? '';
+$lembrar_ativo = isset($_COOKIE['restaurante_user']);
 
 // Processa o formulário apenas quando submetido por POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username_introduzido = trim($_POST['username'] ?? '');
     $password_introduzida = $_POST['password'] ?? '';
+    $lembrar_ativo = isset($_POST['lembrar_utilizador']);
 
     $utilizadores = obter_utilizadores();
 
@@ -31,6 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         array_key_exists($username_introduzido, $utilizadores) &&
         password_verify($password_introduzida, $utilizadores[$username_introduzido])
     ) {
+        // Guarda ou limpa o cookie apenas com o nome de utilizador (nunca guarda a palavra-passe)
+        if ($lembrar_ativo) {
+            setcookie('restaurante_user', $username_introduzido, time() + (30 * 24 * 60 * 60), '/', '', false, true);
+        } else {
+            setcookie('restaurante_user', '', time() - 3600, '/', '', false, true);
+        }
+
         // Regenera o ID da sessão para prevenir ataques de session fixation
         session_regenerate_id(true);
         $_SESSION['username'] = $username_introduzido;
@@ -49,6 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — Restaurante Inteligente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Pacifico&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="style.css">
@@ -60,49 +72,131 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="row justify-content-center">
             <div class="col-12 d-flex justify-content-center">
 
-                <form action="index.php" method="POST" class="AulaForm login-card shadow-sm">
-                    <div class="text-center mb-3">
-                        <a href="index.php">
-                            <img src="assets/estg_h.png" alt="Logótipo ESTG" class="login-logo img-fluid mb-2">
-                        </a>
-                        <h1 class="h4 mb-1">Restaurante Inteligente</h1>
-                        <p class="text-muted small mb-0">Acesso à Plataforma de Monitorização IoT</p>
+                <form action="index.php" method="POST" class="AulaForm login-card">
+                    <!-- Aba decorativa em bordô no topo do cartão -->
+                    <div class="fita-topo" aria-hidden="true"></div>
+
+                    <!-- Moldura interna dupla estilo ementa com detalhes nos 4 cantos -->
+                    <div class="moldura-ementa" aria-hidden="true">
+                        <span class="canto-ementa canto-tl">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 3v5a2 2 0 0 0 2 2v11h1.5V10a2 2 0 0 0 2-2V3H8v4.5H7V3H5.5v4.5H4.5V3H4zm12.5 0c-1.4 0-2.5 1.8-2.5 4.2 0 1.7.7 3 1.7 3.5V21H17V3h-.5z"></path>
+                            </svg>
+                        </span>
+                        <span class="canto-ementa canto-tr">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 3v5a2 2 0 0 0 2 2v11h1.5V10a2 2 0 0 0 2-2V3H8v4.5H7V3H5.5v4.5H4.5V3H4zm12.5 0c-1.4 0-2.5 1.8-2.5 4.2 0 1.7.7 3 1.7 3.5V21H17V3h-.5z"></path>
+                            </svg>
+                        </span>
+                        <span class="canto-ementa canto-bl">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 3v5a2 2 0 0 0 2 2v11h1.5V10a2 2 0 0 0 2-2V3H8v4.5H7V3H5.5v4.5H4.5V3H4zm12.5 0c-1.4 0-2.5 1.8-2.5 4.2 0 1.7.7 3 1.7 3.5V21H17V3h-.5z"></path>
+                            </svg>
+                        </span>
+                        <span class="canto-ementa canto-br">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 3v5a2 2 0 0 0 2 2v11h1.5V10a2 2 0 0 0 2-2V3H8v4.5H7V3H5.5v4.5H4.5V3H4zm12.5 0c-1.4 0-2.5 1.8-2.5 4.2 0 1.7.7 3 1.7 3.5V21H17V3h-.5z"></path>
+                            </svg>
+                        </span>
                     </div>
 
-                    <?php if ($erro_login !== ''): ?>
-                        <div class="alert alert-danger text-center py-2" role="alert">
-                            <?php echo htmlspecialchars($erro_login, ENT_QUOTES, 'UTF-8'); ?>
+                    <div class="login-conteudo">
+                        <!-- Cabeçalho centrado com logótipo e título tipográfico integrado -->
+                        <div class="text-center mb-4">
+                            
+                            <h1 class="titulo-login mb-1">
+                                <span class="titulo-cursivo">Restaurante</span>
+                                <span class="titulo-impacto">INTELIGENTE</span>
+                            </h1>
+                            <p class="subtitulo-login mb-0">Acesso à Plataforma IoT</p>
                         </div>
-                    <?php endif; ?>
 
-                    <div class="mb-3">
-                        <label for="username" class="form-label">Utilizador</label>
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="username"
-                            name="username"
-                            value="<?php echo htmlspecialchars($username_introduzido, ENT_QUOTES, 'UTF-8'); ?>"
-                            placeholder="gerente ou funcionario"
-                            autocomplete="username"
-                            required
-                        >
+                        <!-- Medalhão circular de utilizador em laranja com aro bordô -->
+                        <div class="avatar-login-wrapper text-center mb-4">
+                            <span class="avatar-circulo" aria-hidden="true">
+                                <svg class="icone-avatar-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="12" cy="8.5" r="4"></circle>
+                                    <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"></path>
+                                </svg>
+                            </span>
+                        </div>
+
+                        <?php if ($erro_login !== ''): ?>
+                            <div class="alert alert-danger py-2 small text-center mb-4 alerta-login" role="alert">
+                                <?php echo htmlspecialchars($erro_login, ENT_QUOTES, 'UTF-8'); ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Campo Utilizador em linha horizontal -->
+                        <div class="row align-items-center mb-3">
+                            <label for="username" class="col-sm-4 col-form-label label-horizontal">Utilizador:</label>
+                            <div class="col-sm-8">
+                                <div class="campo-com-icone">
+                                    <input
+                                        type="text"
+                                        class="form-control input-limpo"
+                                        id="username"
+                                        name="username"
+                                        value="<?php echo htmlspecialchars($username_introduzido, ENT_QUOTES, 'UTF-8'); ?>"
+                                        placeholder="gerente ou funcionario"
+                                        autocomplete="username"
+                                        required
+                                    >
+                                    <span class="input-icone" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <circle cx="12" cy="8" r="4"></circle>
+                                            <path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"></path>
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Campo Palavra-passe em linha horizontal -->
+                        <div class="row align-items-center mb-3">
+                            <label for="password" class="col-sm-4 col-form-label label-horizontal">Palavra-passe:</label>
+                            <div class="col-sm-8">
+                                <div class="campo-com-icone">
+                                    <input
+                                        type="password"
+                                        class="form-control input-limpo"
+                                        id="password"
+                                        name="password"
+                                        placeholder="Introduza a palavra-passe"
+                                        autocomplete="current-password"
+                                        required
+                                    >
+                                    <span class="input-icone" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zm-7-3a2 2 0 0 1 4 0v3h-4V7z"></path>
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Opção Lembrar utilizador centrada -->
+                        <div class="d-flex justify-content-center mb-4 mt-2">
+                            <div class="form-check">
+                                <input
+                                    class="form-check-input check-restaurante"
+                                    type="checkbox"
+                                    id="lembrar_utilizador"
+                                    name="lembrar_utilizador"
+                                    value="1"
+                                    <?php echo $lembrar_ativo ? 'checked' : ''; ?>
+                                >
+                                <label class="form-check-label label-check" for="lembrar_utilizador">
+                                    Lembrar utilizador
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Botão ENTRAR em vermelho coral com tipografia condensada -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-entrar">ENTRAR</button>
+                        </div>
                     </div>
-
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Palavra-passe</label>
-                        <input
-                            type="password"
-                            class="form-control"
-                            id="password"
-                            name="password"
-                            placeholder="Introduza a palavra-passe"
-                            autocomplete="current-password"
-                            required
-                        >
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">Entrar</button>
                 </form>
 
             </div>
