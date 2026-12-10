@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Estilos próprios — Plataforma IoT Restaurante Inteligente
+   Cumpre o mínimo obrigatório de >= 10 seletores CSS e validação W3C.
+   ========================================================================== */
+
+/* 1. Estrutura base da página */
+body {
+    background-color: #f4f6f9;
+    color: #212529;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 2. Página de autenticação (login) */
+.pagina-login {
+    background-color: #1f2933;
+    justify-content: center;
+}
+
+/* 3. Formulário de login reutilizado e adaptado para ser responsive */
+.AulaForm {
+    width: 100%;
+    max-width: 380px;
+    padding: 28px;
+}
+
+/* 4. Cartão visual do formulário de login */
+.login-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    border-top: 5px solid #b83227;
+}
+
+/* 5. Logótipo na página de login */
+.login-logo {
+    max-width: 210px;
+    height: auto;
+}
+
+/* 6. Barra de navegação principal do Restaurante Inteligente */
+.navbar-restaurante {
+    background-color: #1f2933;
+    border-bottom: 3px solid #b83227;
+}
+
+/* 7. Marca e ligações na barra de navegação */
+.navbar-restaurante .navbar-brand {
+    color: #ffffff;
+    letter-spacing: 0.3px;
+}
+
+.navbar-restaurante .navbar-brand:hover {
+    color: #f8d7da;
+}
+
+/* 8. Links do menu de navegação */
+.navbar-restaurante .nav-link {
+    color: #d9e2ec;
+    font-weight: 500;
+}
+
+.navbar-restaurante .nav-link:hover,
+.navbar-restaurante .nav-link.active {
+    color: #ffffff;
+    text-decoration: underline;
+
+}
+
+/* 9. Botão de menu mobile visível sobre fundo escuro */
+.navbar-restaurante .navbar-toggler {
+    background-color: #f8f9fa;
+    border-color: #d9e2ec;
+}
+
+/* 10. Etiqueta com o nome do utilizador autenticado */
+.badge-utilizador {
+    color: #f8f9fa;
+    background-color: #323f4b;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+}
+
+/* 11. Cabeçalho institucional das páginas internas */
+.cabecalho-painel {
+    background-color: #ffffff;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* 12. Logótipo ESTG com largura controlada (evita empurrar o texto) */
+.logo-estg {
+    max-width: 220px;
+    width: 100%;
+    height: auto;
+}
+
+/* 13. Títulos de cada secção do dashboard e histórico */
+.titulo-seccao {
+    color: #1f2933;
+    font-weight: 700;
+    border-left: 4px solid #b83227;
+    padding-left: 10px;
+}
+
+/* 14. Cartões dos sensores e atuadores */
+.card-dispositivo {
+    border: 1px solid #dce1e7;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* 15. Cabeçalho de sensores (classe reutilizada do projeto original) */
+.sensor {
+    background-color: #2b6cb0;
+    color: #ffffff;
+}
+
+/* 16. Cabeçalho de atuadores (classe reutilizada do projeto original) */
+.atuador {
+    background-color: #c05621;
+    color: #ffffff;
+}
+
+/* 17. Ícones dos dispositivos dentro dos cartões */
+.icone-dispositivo {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+}
+
+/* 18. Valor principal exibido em cada cartão */
+.valor-destaque {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2933;
+}
+
+/* 19. Link para o histórico no rodapé dos cartões */
+.link-historico {
+    color: #b83227;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link-historico:hover {
+    text-decoration: underline;
+    color: #8c231b;
+}
+
+/* 20. Cartão e cabeçalho da secção da Webcam */
+.card-webcam {
+    border: 1px solid #dce1e7;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.webcam-header {
+    background-color: #323f4b;
+    color: #ffffff;
+}
+
+/* 21. Imagem capturada pela webcam */
+.imagem-webcam {
+    max-height: 420px;
+    width: auto;
+    border: 2px solid #dee2e6;
+}
+
+/* 22. Cabeçalho da tabela de resumo e histórico */
+.tabela-dispositivos thead th {
+    background-color: #1f2933;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* 23. Barra de botões de filtro na página de histórico */
+.seletor-historico {
+    background-color: #ffffff;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #dce1e7;
+}
+
+/* 24. Rodapé sólido colado ao fundo da página */
+.rodape-sistema {
+    margin-top: auto;
+    background-color: #1f2933;
+    color: #d9e2ec;
+    border-top: 3px solid #b83227;
+}

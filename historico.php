@@ -1,0 +1,204 @@
+<?php
+/**
+ * Página de histórico individual para cada sensor e atuador do Restaurante Inteligente.
+ * Recebe o identificador via GET (?dispositivo=...), valida contra a whitelist
+ * e apresenta os registos do ficheiro log.txt do mais recente para o mais antigo.
+ */
+
+session_start();
+
+// Garante que apenas utilizadores autenticados consultam o histórico
+if (!isset($_SESSION['username'])) {
+    header('Location: index.php');
+    exit();
+}
+
+require_once __DIR__ . '/config/dispositivos.php';
+
+$dispositivos = obter_dispositivos();
+$utilizador_atual = $_SESSION['username'];
+
+// Determina o dispositivo selecionado (por defeito, o primeiro da lista: temperatura)
+$dispositivo_id = trim((string) ($_GET['dispositivo'] ?? 'temperatura'));
+$dispositivo_encontrado = dispositivo_valido($dispositivo_id);
+
+if ($dispositivo_encontrado) {
+    $info_dispositivo = $dispositivos[$dispositivo_id];
+    $estado_atual     = ler_estado_dispositivo($dispositivo_id);
+    $visual_atual     = obter_estado_visual($dispositivo_id, $estado_atual['valor']);
+    $registos         = ler_historico_dispositivo($dispositivo_id);
+} else {
+    $info_dispositivo = null;
+    $estado_atual     = ['valor' => '--', 'hora' => '--'];
+    $visual_atual     = null;
+    $registos         = [];
+}
+?>
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico — Restaurante Inteligente</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Barra de navegação principal -->
+    <nav class="navbar navbar-expand-lg navbar-restaurante">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="dashboard.php">Restaurante Inteligente</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuHistorico"
+                aria-controls="menuHistorico" aria-expanded="false" aria-label="Alternar navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuHistorico">
+                <div class="navbar-nav me-auto">
+                    <a class="nav-link" href="dashboard.php">Dashboard</a>
+                    <a class="nav-link active" aria-current="page" href="historico.php?dispositivo=temperatura">Histórico</a>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
+                    <span class="badge-utilizador">
+                        Utilizador: <?php echo htmlspecialchars($utilizador_atual, ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
+                    <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cabeçalho da página de histórico -->
+    <header class="cabecalho-painel py-4 mb-4">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h2 mb-1">Histórico de Sensores e Atuadores</h1>
+                <p class="text-muted mb-0">
+                    Consulta detalhada de todos os valores e alterações de estado registados.
+                </p>
+            </div>
+            <a href="dashboard.php" class="btn btn-outline-secondary btn-sm">
+                &larr; Voltar ao Dashboard
+            </a>
+        </div>
+    </header>
+
+    <main class="container pb-5">
+
+        <!-- Seletor rápido para alternar entre todos os sensores e atuadores -->
+        <section class="mb-4" aria-labelledby="titulo-seletor">
+            <h2 id="titulo-seletor" class="titulo-seccao h5 mb-3">Selecionar Dispositivo</h2>
+            <div class="d-flex flex-wrap gap-2 seletor-historico">
+                <?php foreach ($dispositivos as $id => $info): ?>
+                    <?php $ativo = ($id === $dispositivo_id && $dispositivo_encontrado); ?>
+                    <a href="historico.php?dispositivo=<?php echo urlencode($id); ?>"
+                        class="btn btn-sm <?php echo $ativo ? 'btn-primary' : 'btn-outline-secondary'; ?>">
+                        <?php echo htmlspecialchars($info['nome'], ENT_QUOTES, 'UTF-8'); ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+
+        <?php if (!$dispositivo_encontrado): ?>
+            <div class="alert alert-danger" role="alert">
+                Dispositivo inválido ou não encontrado. Selecione um dos dispositivos disponíveis acima.
+            </div>
+        <?php else: ?>
+            <!-- Resumo do dispositivo selecionado -->
+            <section class="mb-4" aria-labelledby="titulo-resumo-dispositivo">
+                <div class="card shadow-sm">
+                    <div class="card-header <?php echo $info_dispositivo['tipo'] === 'sensor' ? 'sensor' : 'atuador'; ?> d-flex justify-content-between align-items-center">
+                        <h2 id="titulo-resumo-dispositivo" class="h5 mb-0">
+                            <?php echo htmlspecialchars($info_dispositivo['nome'], ENT_QUOTES, 'UTF-8'); ?>
+                        </h2>
+                        <span class="badge text-bg-light text-dark">
+                            <?php echo htmlspecialchars($info_dispositivo['origem'], ENT_QUOTES, 'UTF-8'); ?>
+                        </span>
+                    </div>
+                    <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <p class="mb-1 text-muted">
+                                <?php echo htmlspecialchars($info_dispositivo['descricao'], ENT_QUOTES, 'UTF-8'); ?>
+                            </p>
+                            <p class="mb-0 small text-muted">
+                                Total de registos guardados: <strong><?php echo count($registos); ?></strong>
+                            </p>
+                        </div>
+                        <div class="text-md-end">
+                            <div class="small text-muted">Estado Atual</div>
+                            <div class="valor-destaque">
+                                <?php echo htmlspecialchars($visual_atual['texto_valor'], ENT_QUOTES, 'UTF-8'); ?>
+                            </div>
+                            <div class="small text-muted">
+                                Última atualização: <?php echo htmlspecialchars($estado_atual['hora'], ENT_QUOTES, 'UTF-8'); ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tabela de registos do ficheiro log.txt -->
+            <section aria-labelledby="titulo-registos">
+                <h2 id="titulo-registos" class="titulo-seccao h5 mb-3">Registos Cronológicos (mais recentes primeiro)</h2>
+                <div class="card shadow-sm">
+                    <div class="card-body p-0">
+                        <?php if (empty($registos)): ?>
+                            <div class="p-4 text-center text-muted">
+                                Ainda não existem registos no histórico deste dispositivo.
+                            </div>
+                        <?php else: ?>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover align-middle mb-0 tabela-dispositivos">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Data e Hora</th>
+                                            <th>Valor / Estado</th>
+                                            <th>Classificação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($registos as $indice => $registo): ?>
+                                            <?php $visual_linha = obter_estado_visual($dispositivo_id, $registo['valor']); ?>
+                                            <tr>
+                                                <td><?php echo $indice + 1; ?></td>
+                                                <td><?php echo htmlspecialchars($registo['hora'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                                <td class="fw-semibold">
+                                                    <?php echo htmlspecialchars($visual_linha['texto_valor'], ENT_QUOTES, 'UTF-8'); ?>
+                                                </td>
+                                                <td>
+                                                    <span class="badge rounded-pill <?php echo htmlspecialchars($visual_linha['alerta_classe'], ENT_QUOTES, 'UTF-8'); ?>">
+                                                        <?php echo htmlspecialchars($visual_linha['alerta_texto'], ENT_QUOTES, 'UTF-8'); ?>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </section>
+        <?php endif; ?>
+
+    </main>
+
+    <footer class="rodape-sistema text-center py-3">
+        <div class="container small">
+            Projeto de Sistemas e Serviços · ESTG · Restaurante Inteligente IoT
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
