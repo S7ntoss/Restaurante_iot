@@ -2,7 +2,6 @@
 /**
  * Painel de Administração Técnica da plataforma Restaurante Inteligente.
  * Acesso exclusivo ao nível 3 (admin):
- *  - Configuração dos limites de alerta ambientais (guardados em limites.txt).
  *  - Diagnóstico do armazenamento e permissões de escrita em api/files/.
  *  - Consulta do registo de auditoria acumulativo (auditoria.txt).
  */
@@ -30,94 +29,11 @@ if ($nivel_atual === 0) {
 $pode_operar = utilizador_tem_nivel($utilizador_atual, NIVEL_OPERACAO);
 $eh_admin = utilizador_tem_nivel($utilizador_atual, NIVEL_ADMIN);
 
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
-// Processa atualização dos limites de alerta (exclusivo do admin)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'])) {
-    if (!$eh_admin) {
-        http_response_code(403);
-        header('Content-Type: text/plain; charset=utf-8');
-        echo 'Acesso negado: apenas o administrador pode alterar definições do sistema.';
-        exit();
-    }
-
-    $token_recebido = (string) ($_POST['csrf_token'] ?? '');
-    if (!hash_equals($_SESSION['csrf_token'], $token_recebido)) {
-        $_SESSION['msg_admin'] = [
-            'tipo'  => 'danger',
-            'texto' => 'Pedido inválido. Atualize a página e tente novamente.',
-        ];
-        header('Location: admin.php');
-        exit();
-    }
-
-    if ((string) $_POST['acao'] === 'guardar_limites') {
-        $campos = ['temp_min', 'temp_max', 'hum_min', 'hum_max'];
-        $valores = [];
-        $erro = '';
-
-        foreach ($campos as $campo) {
-            $bruto = str_replace(',', '.', trim((string) ($_POST[$campo] ?? '')));
-            if ($bruto === '' || !is_numeric($bruto)) {
-                $erro = 'Todos os limites têm de ser valores numéricos válidos.';
-                break;
-            }
-            $valores[$campo] = round((float) $bruto, 1);
-        }
-
-        if ($erro === '') {
-            if ($valores['temp_min'] < -10.0 || $valores['temp_max'] > 80.0 || $valores['temp_min'] >= $valores['temp_max']) {
-                $erro = 'A temperatura deve estar entre -10 °C e 80 °C, com mínimo inferior ao máximo.';
-            } elseif ($valores['hum_min'] < 0.0 || $valores['hum_max'] > 100.0 || $valores['hum_min'] >= $valores['hum_max']) {
-                $erro = 'A humidade deve estar entre 0 % e 100 %, com mínimo inferior ao máximo.';
-            }
-        }
-
-        if ($erro !== '') {
-            $_SESSION['msg_admin'] = ['tipo' => 'danger', 'texto' => $erro];
-        } else {
-            $antigos = ler_limites_alerta();
-            if (guardar_limites_alerta($valores)) {
-                $resumo = sprintf(
-                    'Temp %.1f–%.1f°C -> %.1f–%.1f°C; Hum %.1f–%.1f%% -> %.1f–%.1f%%',
-                    $antigos['temp_min'],
-                    $antigos['temp_max'],
-                    $valores['temp_min'],
-                    $valores['temp_max'],
-                    $antigos['hum_min'],
-                    $antigos['hum_max'],
-                    $valores['hum_min'],
-                    $valores['hum_max']
-                );
-                registar_auditoria($utilizador_atual, 'LIMITES', $resumo);
-                $_SESSION['msg_admin'] = [
-                    'tipo'  => 'success',
-                    'texto' => 'Limites de alerta atualizados e registados na auditoria.',
-                ];
-            } else {
-                $_SESSION['msg_admin'] = [
-                    'tipo'  => 'danger',
-                    'texto' => 'Não foi possível gravar limites.txt. Verifique as permissões de escrita em api/files/sistema/.',
-                ];
-            }
-        }
-    }
-
-    header('Location: admin.php');
-    exit();
-}
-
 // Bloqueia acesso de leitura a perfis abaixo do nível 3
 if (!$eh_admin) {
     http_response_code(403);
 }
 
-$msg_admin = $_SESSION['msg_admin'] ?? null;
-unset($_SESSION['msg_admin']);
-
-$limites = [];
 $registos_auditoria = [];
 $total_auditoria = 0;
 $uso_total = ['bytes' => 0, 'ficheiros' => 0];
@@ -126,7 +42,6 @@ $num_imagens_hist = 0;
 $estado_pastas = [];
 
 if ($eh_admin) {
-    $limites = ler_limites_alerta();
     $registos_auditoria = ler_auditoria(LIMITE_EXIBICAO_AUDITORIA);
     $total_auditoria = contar_linhas_texto(FICHEIRO_AUDITORIA);
     $uso_total = calcular_uso_pasta(PASTA_FILES);
@@ -186,7 +101,6 @@ $classes_categoria = [
     'LOGIN'   => 'text-bg-primary',
     'LOGOUT'  => 'text-bg-secondary',
     'ATUADOR' => 'text-bg-warning',
-    'LIMITES' => 'text-bg-info',
     'GALERIA' => 'text-bg-danger',
 ];
 ?>
@@ -241,7 +155,7 @@ $classes_categoria = [
             <div>
                 <h1 class="h2 mb-1">Administração Técnica do Sistema</h1>
                 <p class="text-muted mb-0">
-                    Limites de alerta, diagnóstico de armazenamento e registo de auditoria.
+                    Diagnóstico de armazenamento, permissões e registo de auditoria.
                 </p>
             </div>
             <img src="assets/estg.png" class="logo-estg img-fluid" alt="Politécnico de Leiria — ESTG">
@@ -262,12 +176,6 @@ $classes_categoria = [
                 </div>
             </div>
         <?php else: ?>
-
-            <?php if (is_array($msg_admin)): ?>
-                <div class="alert alert-<?php echo htmlspecialchars($msg_admin['tipo'], ENT_QUOTES, 'UTF-8'); ?> mb-4" role="alert">
-                    <?php echo htmlspecialchars($msg_admin['texto'], ENT_QUOTES, 'UTF-8'); ?>
-                </div>
-            <?php endif; ?>
 
             <!-- Secção 1: Resumo de Armazenamento -->
             <section class="mb-4" aria-labelledby="titulo-resumo-admin">
@@ -312,58 +220,7 @@ $classes_categoria = [
                 </div>
             </section>
 
-            <!-- Secção 2: Limites de Alerta -->
-            <section class="mb-4" aria-labelledby="titulo-limites">
-                <h2 id="titulo-limites" class="titulo-seccao h5 mb-3">Limites de Alerta (Sensores Ambientais)</h2>
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <p class="small text-muted mb-3">
-                            Valores guardados em texto simples em <code>api/files/sistema/limites.txt</code>.
-                            Qualquer alteração fica registada no log de auditoria.
-                        </p>
-
-                        <form action="admin.php" method="POST" class="row g-3 align-items-end">
-                            <input type="hidden" name="csrf_token"
-                                value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-                            <input type="hidden" name="acao" value="guardar_limites">
-
-                            <div class="col-12 col-sm-6 col-lg-3">
-                                <label for="temp_min" class="form-label fw-semibold">Temperatura Mín. (°C)</label>
-                                <input type="number" step="0.1" min="-10" max="80" class="form-control"
-                                    id="temp_min" name="temp_min" required
-                                    value="<?php echo htmlspecialchars(number_format($limites['temp_min'], 1, '.', ''), ENT_QUOTES, 'UTF-8'); ?>">
-                            </div>
-
-                            <div class="col-12 col-sm-6 col-lg-3">
-                                <label for="temp_max" class="form-label fw-semibold">Temperatura Máx. (°C)</label>
-                                <input type="number" step="0.1" min="-10" max="80" class="form-control"
-                                    id="temp_max" name="temp_max" required
-                                    value="<?php echo htmlspecialchars(number_format($limites['temp_max'], 1, '.', ''), ENT_QUOTES, 'UTF-8'); ?>">
-                            </div>
-
-                            <div class="col-12 col-sm-6 col-lg-3">
-                                <label for="hum_min" class="form-label fw-semibold">Humidade Mín. (%)</label>
-                                <input type="number" step="0.1" min="0" max="100" class="form-control"
-                                    id="hum_min" name="hum_min" required
-                                    value="<?php echo htmlspecialchars(number_format($limites['hum_min'], 1, '.', ''), ENT_QUOTES, 'UTF-8'); ?>">
-                            </div>
-
-                            <div class="col-12 col-sm-6 col-lg-3">
-                                <label for="hum_max" class="form-label fw-semibold">Humidade Máx. (%)</label>
-                                <input type="number" step="0.1" min="0" max="100" class="form-control"
-                                    id="hum_max" name="hum_max" required
-                                    value="<?php echo htmlspecialchars(number_format($limites['hum_max'], 1, '.', ''), ENT_QUOTES, 'UTF-8'); ?>">
-                            </div>
-
-                            <div class="col-12 d-flex justify-content-end">
-                                <button type="submit" class="btn btn-primary">Guardar Limites</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Secção 3: Diagnóstico de Ficheiros e Permissões -->
+            <!-- Secção 2: Diagnóstico de Ficheiros e Permissões -->
             <section class="mb-4" aria-labelledby="titulo-pastas">
                 <h2 id="titulo-pastas" class="titulo-seccao h5 mb-3">Estado dos Ficheiros e Permissões</h2>
                 <div class="card shadow-sm">
@@ -406,7 +263,7 @@ $classes_categoria = [
                 </div>
             </section>
 
-            <!-- Secção 4: Registo de Auditoria -->
+            <!-- Secção 3: Registo de Auditoria -->
             <section aria-labelledby="titulo-auditoria">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <h2 id="titulo-auditoria" class="titulo-seccao h5 mb-0">
@@ -423,7 +280,6 @@ $classes_categoria = [
                             <option value="LOGIN">LOGIN</option>
                             <option value="LOGOUT">LOGOUT</option>
                             <option value="ATUADOR">ATUADOR</option>
-                            <option value="LIMITES">LIMITES</option>
                             <option value="GALERIA">GALERIA</option>
                         </select>
                     </div>
