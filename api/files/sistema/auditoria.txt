@@ -1,0 +1,7 @@
+2026-12-17 16:24:56 | admin | LOGIN | Tentativa de login falhada | ::1
+2026-12-17 16:27:02 | admin | LOGIN | Sessão iniciada com sucesso (Administração) | ::1
+2026-12-17 16:31:49 | admin | GALERIA | Manutenção: eliminou captura_20261217_163136_f2c8.jpg | ::1
+2026-12-17 16:32:08 | gerente | LOGIN | Sessão iniciada com sucesso (Operação) | ::1
+2026-12-17 16:37:43 | admin | LOGIN | Tentativa de login falhada | ::1
+2026-12-17 16:37:50 | admin | LOGIN | Sessão iniciada com sucesso (Administração) | ::1
+2026-12-17 16:40:09 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1

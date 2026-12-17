@@ -22,6 +22,10 @@ if (ini_get('session.use_cookies')) {
         $params['httponly']
     );
 }
+if (isset($_SESSION['username'])) {
+    require_once __DIR__ . '/config/sistema.php';
+    registar_auditoria((string) $_SESSION['username'], 'LOGOUT', 'Sessão terminada');
+}
 
 session_destroy();
 

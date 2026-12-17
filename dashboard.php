@@ -1,9 +1,9 @@
 <?php
 /**
  * Dashboard principal da plataforma Restaurante Inteligente.
- * Apresenta em tempo real os sensores (MCU e SBC), permite ao gerente controlar
- * os atuadores (modo de consulta para o funcionário), exibe a última captura da webcam
- * e resume o estado global numa tabela. Atualização assíncrona via Fetch API.
+ * Apresenta em tempo real os sensores (MCU e SBC), permite ao gerente e ao administrador
+ * controlar os atuadores (modo de consulta para o funcionário), exibe a última captura
+ * da webcam e resume o estado global numa tabela. Atualização assíncrona via Fetch API.
  */
 
 session_start();
@@ -19,7 +19,7 @@ if (!isset($_SESSION['username'])) {
     if ($eh_pedido_json) {
         http_response_code(401);
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['erro' => 'Sessão expirada. Faça login novamente.']);
+        echo json_encode(['erro' => 'Sessão expirada. Faça login novamente.'], JSON_UNESCAPED_UNICODE);
         exit();
     }
     header('Location: index.php');
@@ -32,22 +32,43 @@ if (empty($_SESSION['csrf_token'])) {
 }
 
 require_once __DIR__ . '/config/dispositivos.php';
+require_once __DIR__ . '/config/credenciais.php';
+require_once __DIR__ . '/config/sistema.php';
 
 $dispositivos = obter_dispositivos();
 $utilizador_atual = $_SESSION['username'];
-$eh_gerente = ($utilizador_atual === 'gerente');
+$nivel_atual = obter_nivel_utilizador($utilizador_atual);
+$perfil_atual = obter_perfil_utilizador($utilizador_atual);
 
-// Processa controlo dos atuadores (exclusivo do gerente), por Fetch API ou formulário normal
+// Termina sessões antigas ou de utilizadores que já não existam em credenciais.php
+if ($nivel_atual === 0) {
+    if ($eh_pedido_json) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['erro' => 'Sessão inválida. Faça login novamente.'], JSON_UNESCAPED_UNICODE);
+        exit();
+    }
+    header('Location: logout.php');
+    exit();
+}
+
+$pode_operar = utilizador_tem_nivel($utilizador_atual, NIVEL_OPERACAO);
+$eh_admin = utilizador_tem_nivel($utilizador_atual, NIVEL_ADMIN);
+
+// Processa controlo dos atuadores (gerente e admin), por Fetch API ou formulário normal
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'], $_POST['novo_estado'])) {
     // Bloqueio real no servidor para impedir que o funcionário controle atuadores via POST direto
-    if (!$eh_gerente) {
+    if (!$pode_operar) {
         http_response_code(403);
         if ($eh_pedido_json) {
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['erro' => 'Acesso negado: apenas o gerente pode controlar os atuadores.']);
+            echo json_encode(
+                ['erro' => 'Acesso negado: apenas o gerente ou o administrador podem controlar os atuadores.'],
+                JSON_UNESCAPED_UNICODE
+            );
         } else {
             header('Content-Type: text/plain; charset=utf-8');
-            echo 'Acesso negado: apenas o gerente pode controlar os atuadores.';
+            echo 'Acesso negado: apenas o gerente ou o administrador podem controlar os atuadores.';
         }
         exit();
     }
@@ -58,7 +79,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'], $_POST['no
         if ($eh_pedido_json) {
             http_response_code(403);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['erro' => 'Pedido inválido. Atualize a página e tente novamente.']);
+            echo json_encode(
+                ['erro' => 'Pedido inválido. Atualize a página e tente novamente.'],
+                JSON_UNESCAPED_UNICODE
+            );
             exit();
         }
         $_SESSION['erro_atuador'] = 'Pedido inválido. Atualize a página e tente novamente.';
@@ -78,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'], $_POST['no
         if ($eh_pedido_json) {
             http_response_code(400);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['erro' => 'Atuador ou estado inválido.']);
+            echo json_encode(['erro' => 'Atuador ou estado inválido.'], JSON_UNESCAPED_UNICODE);
             exit();
         }
         header('Location: dashboard.php');
@@ -89,30 +113,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'], $_POST['no
         if ($eh_pedido_json) {
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['erro' => 'Não foi possível guardar o estado do atuador. Verifique as permissões de escrita em api/files/.']);
+            echo json_encode(
+                ['erro' => 'Não foi possível guardar o estado do atuador. Verifique as permissões de escrita em api/files/.'],
+                JSON_UNESCAPED_UNICODE
+            );
             exit();
         }
         $_SESSION['erro_atuador'] = 'Não foi possível guardar o estado do atuador. Verifique as permissões de escrita em api/files/.';
-    } elseif ($eh_pedido_json) {
-        $estado_atual = ler_estado_dispositivo($atuador);
-        $visual_atual = obter_estado_visual($atuador, $estado_atual['valor']);
+    } else {
+        // Regista a alteração do atuador na auditoria (cobre tanto Fetch API como fallback POST)
+        registar_auditoria($utilizador_atual, 'ATUADOR', "{$atuador} -> {$novo_estado}");
 
-        header('Content-Type: application/json; charset=utf-8');
-        header('Cache-Control: no-store');
-        echo json_encode([
-            'ok'            => true,
-            'id'            => $atuador,
-            'servidor_hora' => date('Y-m-d H:i:s'),
-            'dispositivo'   => [
-                'valor'         => $estado_atual['valor'],
-                'hora'          => $estado_atual['hora'],
-                'texto_valor'   => $visual_atual['texto_valor'],
-                'icone'         => $visual_atual['icone'],
-                'alerta_texto'  => $visual_atual['alerta_texto'],
-                'alerta_classe' => $visual_atual['alerta_classe'],
-            ],
-        ], JSON_UNESCAPED_UNICODE);
-        exit();
+        if ($eh_pedido_json) {
+            $estado_atual = ler_estado_dispositivo($atuador);
+            $visual_atual = obter_estado_visual($atuador, $estado_atual['valor']);
+
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo json_encode([
+                'ok'            => true,
+                'id'            => $atuador,
+                'servidor_hora' => date('Y-m-d H:i:s'),
+                'dispositivo'   => [
+                    'valor'         => $estado_atual['valor'],
+                    'hora'          => $estado_atual['hora'],
+                    'texto_valor'   => $visual_atual['texto_valor'],
+                    'icone'         => $visual_atual['icone'],
+                    'alerta_texto'  => $visual_atual['alerta_texto'],
+                    'alerta_classe' => $visual_atual['alerta_classe'],
+                ],
+            ], JSON_UNESCAPED_UNICODE);
+            exit();
+        }
     }
 
     // Fallback Post-Redirect-Get (PRG) caso o JavaScript esteja desativado
@@ -172,12 +204,18 @@ $webcam_versao = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs) : '
                 <div class="navbar-nav me-auto">
                     <a class="nav-link active" aria-current="page" href="dashboard.php">Dashboard</a>
                     <a class="nav-link" href="historico.php?dispositivo=temperatura">Histórico</a>
+                    <?php if ($pode_operar): ?>
+                        <a class="nav-link" href="galeria.php">Galeria</a>
+                    <?php endif; ?>
+                    <?php if ($eh_admin): ?>
+                        <a class="nav-link" href="admin.php">Administração</a>
+                    <?php endif; ?>
                 </div>
 
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
                     <span class="badge-utilizador">
                         Utilizador: <?php echo htmlspecialchars($utilizador_atual, ENT_QUOTES, 'UTF-8'); ?>
-                        (<?php echo $eh_gerente ? 'Controlo Total' : 'Consulta'; ?>)
+                        (<?php echo htmlspecialchars($perfil_atual, ENT_QUOTES, 'UTF-8'); ?>)
                     </span>
                     <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
                 </div>
@@ -256,7 +294,7 @@ $webcam_versao = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs) : '
             </div>
         </section>
 
-        <!-- Secção 2: Atuadores (Controlo exclusivo do gerente; leitura para funcionário) -->
+        <!-- Secção 2: Atuadores (Controlo: gerente e admin; leitura: funcionário) -->
         <section class="mb-4" aria-labelledby="titulo-atuadores">
             <h2 id="titulo-atuadores" class="titulo-seccao h5 mb-3">Atuadores e Controlo Remoto</h2>
             <div class="row g-3">
@@ -291,8 +329,8 @@ $webcam_versao = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs) : '
                                     <?php echo htmlspecialchars($item['visual']['alerta_texto'], ENT_QUOTES, 'UTF-8'); ?>
                                 </span>
 
-                                <?php if ($eh_gerente): ?>
-                                    <!-- Formulário de atuação direta (apenas gerente, intercetado por Fetch API) -->
+                                <?php if ($pode_operar): ?>
+                                    <!-- Formulário de atuação direta (gerente e admin, intercetado por Fetch API) -->
                                     <form action="dashboard.php" method="POST"
                                         class="form-atuador d-flex gap-2 justify-content-center">
                                         <input type="hidden" name="csrf_token"
@@ -310,7 +348,7 @@ $webcam_versao = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs) : '
                                     </form>
                                 <?php else: ?>
                                     <span class="badge text-bg-light border text-secondary px-3 py-2">
-                                        Apenas consulta (controlo exclusivo do gerente)
+                                        Apenas consulta (controlo exclusivo do gerente / administrador)
                                     </span>
                                 <?php endif; ?>
                             </div>
@@ -333,11 +371,16 @@ $webcam_versao = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs) : '
         <section class="mb-4" aria-labelledby="titulo-webcam">
             <h2 id="titulo-webcam" class="titulo-seccao h5 mb-3">Câmara de Monitorização (Webcam)</h2>
             <div class="card card-webcam shadow-sm">
-                <div class="card-header webcam-header d-flex justify-content-between align-items-center">
+                <div class="card-header webcam-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <span class="fw-semibold">Última Captura — Cozinha / Entrada</span>
-                    <span id="camara-hora" class="small">
-                        Último envio: <?php echo htmlspecialchars($webcam_hora, ENT_QUOTES, 'UTF-8'); ?>
-                    </span>
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <span id="camara-hora" class="small">
+                            Último envio: <?php echo htmlspecialchars($webcam_hora, ENT_QUOTES, 'UTF-8'); ?>
+                        </span>
+                        <?php if ($pode_operar): ?>
+                            <a href="galeria.php" class="btn btn-light btn-sm">Ver Galeria</a>
+                        <?php endif; ?>
+                    </div>
                 </div>
                 <div class="card-body text-center">
                     <?php if ($webcam_disponivel): ?>
