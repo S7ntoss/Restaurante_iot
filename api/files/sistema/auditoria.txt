@@ -7,3 +7,16 @@
 2026-12-17 16:40:09 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
 2026-12-17 17:36:44 | gerente | LOGIN | Sessão iniciada com sucesso (Operação) | ::1
 2026-12-17 17:58:15 | admin | LOGIN | Sessão iniciada com sucesso (Administração) | ::1
+2026-12-17 18:07:23 | admin | LOGOUT | Sessão terminada | ::1
+2026-12-17 18:07:31 | gerente | LOGIN | Sessão iniciada com sucesso (Operação) | ::1
+2026-12-17 18:08:06 | gerente | LOGOUT | Sessão terminada | ::1
+2026-12-17 18:08:17 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
+2026-12-17 18:08:47 | funcionario | LOGOUT | Sessão terminada | ::1
+2026-12-17 18:08:59 | admin | LOGIN | Sessão iniciada com sucesso (Administração) | ::1
+2026-12-17 18:09:30 | admin | ATUADOR | iluminacao -> ON | ::1
+2026-12-17 18:09:30 | admin | ATUADOR | iluminacao -> OFF | ::1
+2026-12-17 19:01:02 | admin | LOGOUT | Sessão terminada | ::1
+2026-12-17 19:01:11 | gerente | LOGIN | Sessão iniciada com sucesso (Operação) | ::1
+2026-12-17 19:19:27 | gerente | LOGOUT | Sessão terminada | ::1
+2026-12-17 19:19:40 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
+2026-12-17 19:21:26 | funcionario | LOGOUT | Sessão terminada | ::1

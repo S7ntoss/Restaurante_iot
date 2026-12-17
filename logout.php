@@ -1,10 +1,17 @@
 <?php
 /**
- * Encerra a sessão ativa do utilizador, limpa o cookie de sessão
- * e redireciona para a página de login.
+ * Encerra a sessão ativa do utilizador, regista a saída na auditoria,
+ * limpa o cookie de sessão e redireciona para a página de login.
  */
 
 session_start();
+
+// Regista o logout na auditoria ANTES de limpar a sessão
+if (isset($_SESSION['username'])) {
+    require_once __DIR__ . '/config/dispositivos.php';
+    require_once __DIR__ . '/config/sistema.php';
+    registar_auditoria((string) $_SESSION['username'], 'LOGOUT', 'Sessão terminada');
+}
 
 // Limpa todas as variáveis de sessão em memória
 $_SESSION = [];
@@ -21,10 +28,6 @@ if (ini_get('session.use_cookies')) {
         $params['secure'],
         $params['httponly']
     );
-}
-if (isset($_SESSION['username'])) {
-    require_once __DIR__ . '/config/sistema.php';
-    registar_auditoria((string) $_SESSION['username'], 'LOGOUT', 'Sessão terminada');
 }
 
 session_destroy();

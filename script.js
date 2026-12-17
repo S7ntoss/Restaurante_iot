@@ -1,8 +1,3 @@
-/**
- * Script JavaScript nativo da plataforma Restaurante Inteligente (PSS · ESTG).
- * Filtra em tempo real os registos na página de histórico de todos os sensores e atuadores.
- */
-
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -18,18 +13,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const linhas = [...corpoTabela.querySelectorAll('tr')];
     const total  = linhas.length;
 
+    // Texto de cada linha em minúsculas e com espaços normalizados
+    const textos = linhas.map(l => l.textContent.toLowerCase().replace(/\s+/g, ' ').trim());
+
+    const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    // O termo só conta no início de uma palavra: "ligado" não apanha "desligado"
+    const criarRegex = (termo) => {
+        const inicioPalavra = /^[\p{L}\p{N}]/u.test(termo) ? '(?<![\\p{L}\\p{N}])' : '';
+        return new RegExp(inicioPalavra + escapar(termo), 'u');
+    };
+
     const aplicarFiltro = () => {
-        const termo = inputFiltro.value.trim().toLowerCase();
+        const termo = inputFiltro.value.trim().toLowerCase().replace(/\s+/g, ' ');
+        const regex = termo === '' ? null : criarRegex(termo);
         let visiveis = 0;
 
-        for (const linha of linhas) {
-            const corresponde = termo === '' || linha.textContent.toLowerCase().includes(termo);
+        linhas.forEach((linha, i) => {
+            const corresponde = regex === null || regex.test(textos[i]);
             linha.hidden = !corresponde;
 
             if (corresponde) {
                 visiveis += 1;
             }
-        }
+        });
 
         if (btnLimpar) {
             btnLimpar.hidden = termo === '';
