@@ -15,27 +15,27 @@ if (!isset($_SESSION['username'])) {
 
 require_once __DIR__ . '/config/dispositivos.php';
 
-$dispositivos     = obter_dispositivos();
+$dispositivos = obter_dispositivos();
 $utilizador_atual = $_SESSION['username'];
-$eh_gerente       = ($utilizador_atual === 'gerente');
-$limite_registos  = 100;
+$eh_gerente = ($utilizador_atual === 'gerente');
+$limite_registos = 100;
 
 // Determina o dispositivo selecionado (por defeito, o primeiro da lista: temperatura)
-$dispositivo_id         = trim((string) ($_GET['dispositivo'] ?? 'temperatura'));
+$dispositivo_id = trim((string) ($_GET['dispositivo'] ?? 'temperatura'));
 $dispositivo_encontrado = dispositivo_valido($dispositivo_id);
 
 if ($dispositivo_encontrado) {
-    $info_dispositivo  = $dispositivos[$dispositivo_id];
-    $estado_atual      = ler_estado_dispositivo($dispositivo_id);
-    $visual_atual      = obter_estado_visual($dispositivo_id, $estado_atual['valor']);
-    $registos          = ler_historico_dispositivo($dispositivo_id);
-    $total_registos    = count($registos);
+    $info_dispositivo = $dispositivos[$dispositivo_id];
+    $estado_atual = ler_estado_dispositivo($dispositivo_id);
+    $visual_atual = obter_estado_visual($dispositivo_id, $estado_atual['valor']);
+    $registos = ler_historico_dispositivo($dispositivo_id);
+    $total_registos = count($registos);
     $registos_exibidos = array_slice($registos, 0, $limite_registos);
 } else {
-    $info_dispositivo  = null;
-    $estado_atual      = ['valor' => '--', 'hora' => '--'];
-    $visual_atual      = null;
-    $total_registos    = 0;
+    $info_dispositivo = null;
+    $estado_atual = ['valor' => '--', 'hora' => '--'];
+    $visual_atual = null;
+    $total_registos = 0;
     $registos_exibidos = [];
 }
 ?>
@@ -66,7 +66,8 @@ if ($dispositivo_encontrado) {
             <div class="collapse navbar-collapse" id="menuHistorico">
                 <div class="navbar-nav me-auto">
                     <a class="nav-link" href="dashboard.php">Dashboard</a>
-                    <a class="nav-link active" aria-current="page" href="historico.php?dispositivo=temperatura">Histórico</a>
+                    <a class="nav-link active" aria-current="page"
+                        href="historico.php?dispositivo=temperatura">Histórico</a>
                 </div>
 
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
@@ -119,7 +120,8 @@ if ($dispositivo_encontrado) {
             <!-- Resumo do dispositivo selecionado -->
             <section class="mb-4" aria-labelledby="titulo-resumo-dispositivo">
                 <div class="card shadow-sm">
-                    <div class="card-header <?php echo $info_dispositivo['tipo'] === 'sensor' ? 'sensor' : 'atuador'; ?> d-flex justify-content-between align-items-center">
+                    <div
+                        class="card-header <?php echo $info_dispositivo['tipo'] === 'sensor' ? 'sensor' : 'atuador'; ?> d-flex justify-content-between align-items-center">
                         <h2 id="titulo-resumo-dispositivo" class="h5 mb-0">
                             <?php echo htmlspecialchars($info_dispositivo['nome'], ENT_QUOTES, 'UTF-8'); ?>
                         </h2>
@@ -127,7 +129,8 @@ if ($dispositivo_encontrado) {
                             <?php echo htmlspecialchars($info_dispositivo['origem'], ENT_QUOTES, 'UTF-8'); ?>
                         </span>
                     </div>
-                    <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div
+                        class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                         <div>
                             <p class="mb-1 text-muted">
                                 <?php echo htmlspecialchars($info_dispositivo['descricao'], ENT_QUOTES, 'UTF-8'); ?>
@@ -145,7 +148,8 @@ if ($dispositivo_encontrado) {
                                 <?php echo htmlspecialchars($visual_atual['texto_valor'], ENT_QUOTES, 'UTF-8'); ?>
                             </div>
                             <div class="small text-muted">
-                                Última atualização: <?php echo htmlspecialchars($estado_atual['hora'], ENT_QUOTES, 'UTF-8'); ?>
+                                Última atualização:
+                                <?php echo htmlspecialchars($estado_atual['hora'], ENT_QUOTES, 'UTF-8'); ?>
                             </div>
                         </div>
                     </div>
@@ -154,7 +158,21 @@ if ($dispositivo_encontrado) {
 
             <!-- Tabela de registos do ficheiro log.txt -->
             <section aria-labelledby="titulo-registos">
-                <h2 id="titulo-registos" class="titulo-seccao h5 mb-3">Registos Cronológicos (mais recentes primeiro)</h2>
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                    <h2 id="titulo-registos" class="titulo-seccao h5 mb-0">Registos Cronológicos (mais recentes primeiro)
+                    </h2>
+                    <?php if (!empty($registos_exibidos)): ?>
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="contador-filtro" class="small text-muted"></span>
+                            <label for="filtro-historico" class="visually-hidden">Filtrar registos</label>
+                            <input type="search" id="filtro-historico" class="form-control form-control-sm filtro-tabela"
+                                placeholder="Filtrar data, valor ou estado...">
+                            <button type="button" id="btn-limpar-filtro" class="btn btn-outline-secondary btn-sm" hidden>
+                                Limpar
+                            </button>
+                        </div>
+                    <?php endif; ?>
+                </div>
                 <div class="card shadow-sm">
                     <div class="card-body p-0">
                         <?php if (empty($registos_exibidos)): ?>
@@ -172,7 +190,7 @@ if ($dispositivo_encontrado) {
                                             <th>Classificação</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody id="corpo-tabela-historico">
                                         <?php foreach ($registos_exibidos as $indice => $registo): ?>
                                             <?php $visual_linha = obter_estado_visual($dispositivo_id, $registo['valor']); ?>
                                             <tr>
@@ -182,7 +200,8 @@ if ($dispositivo_encontrado) {
                                                     <?php echo htmlspecialchars($visual_linha['texto_valor'], ENT_QUOTES, 'UTF-8'); ?>
                                                 </td>
                                                 <td>
-                                                    <span class="badge rounded-pill <?php echo htmlspecialchars($visual_linha['alerta_classe'], ENT_QUOTES, 'UTF-8'); ?>">
+                                                    <span
+                                                        class="badge rounded-pill <?php echo htmlspecialchars($visual_linha['alerta_classe'], ENT_QUOTES, 'UTF-8'); ?>">
                                                         <?php echo htmlspecialchars($visual_linha['alerta_texto'], ENT_QUOTES, 'UTF-8'); ?>
                                                     </span>
                                                 </td>
@@ -197,6 +216,7 @@ if ($dispositivo_encontrado) {
             </section>
         <?php endif; ?>
 
+
     </main>
 
     <footer class="rodape-sistema text-center py-3">
@@ -208,6 +228,8 @@ if ($dispositivo_encontrado) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
+    <script src="script.js"></script>
+
 </body>
 
 </html>

@@ -173,6 +173,7 @@ function ler_ficheiro_seguro($caminho, $padrao = '--')
 
 /**
  * Lê o valor atual e a data/hora da última atualização de um dispositivo.
+ * No sensor de movimento, assume "Sem movimento" ('0') após 30 segundos sem novas deteções.
  *
  * @param string $id
  * @return array ['valor' => string, 'hora' => string]
@@ -184,15 +185,26 @@ function ler_estado_dispositivo($id)
     }
 
     $pasta = PASTA_FILES . '/' . $id;
+    $valor = ler_ficheiro_seguro($pasta . '/valor.txt', '--');
+    $hora  = ler_ficheiro_seguro($pasta . '/hora.txt', '--');
+
+    // Como o sensor só envia quando há movimento ('1'), volta a "Sem movimento" após 30 segundos
+    if ($id === 'movimento' && $valor === '1' && $hora !== '--') {
+        $timestamp = strtotime($hora);
+        if ($timestamp !== false && (time() - $timestamp) > 30) {
+            $valor = '0';
+        }
+    }
 
     return [
-        'valor' => ler_ficheiro_seguro($pasta . '/valor.txt', '--'),
-        'hora'  => ler_ficheiro_seguro($pasta . '/hora.txt', '--'),
+        'valor' => $valor,
+        'hora'  => $hora,
     ];
 }
 
 /**
  * Grava o valor atual, a hora e acrescenta uma linha ao log.txt de um dispositivo.
+ * No sensor de movimento, regista no histórico apenas quando há deteção ('1').
  * Utiliza LOCK_EX para evitar conflitos em escritas simultâneas (SBC, MCU e Dashboard).
  *
  * @param string      $id
@@ -217,12 +229,16 @@ function gravar_estado_dispositivo($id, $valor, $hora = null)
         $hora_limpa = date('Y-m-d H:i:s');
     }
 
-    // Grava valor atual, hora atual e linha no ficheiro de histórico (LF compatível com Linux)
+    // Grava o valor atual e a hora atual
     $ok_valor = file_put_contents($pasta . '/valor.txt', $valor_normalizado, LOCK_EX);
     $ok_hora  = file_put_contents($pasta . '/hora.txt', $hora_limpa, LOCK_EX);
 
-    $linha_log = $hora_limpa . ';' . $valor_normalizado . "\n";
-    $ok_log    = file_put_contents($pasta . '/log.txt', $linha_log, FILE_APPEND | LOCK_EX);
+    // No movimento, só regista no histórico (log.txt) quando há deteção ('1')
+    $ok_log = true;
+    if (!($id === 'movimento' && $valor_normalizado === '0')) {
+        $linha_log = $hora_limpa . ';' . $valor_normalizado . "\n";
+        $ok_log    = file_put_contents($pasta . '/log.txt', $linha_log, FILE_APPEND | LOCK_EX);
+    }
 
     return ($ok_valor !== false && $ok_hora !== false && $ok_log !== false);
 }
