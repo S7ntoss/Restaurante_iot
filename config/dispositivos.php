@@ -12,7 +12,6 @@ define('PASTA_FILES', dirname(__DIR__) . '/api/files');
 
 /**
  * Devolve a lista oficial (whitelist) de sensores e atuadores do projeto.
- * Para adicionar ou renomear um dispositivo no futuro, basta alterar este array.
  *
  * @return array
  */
@@ -115,13 +114,21 @@ function normalizar_valor_dispositivo($id, $valor)
         return null;
     }
 
-    // Sensores numéricos (temperatura e humidade)
+    // Sensores numéricos (temperatura e humidade) com validação de intervalo físico
     if ($id === 'temperatura' || $id === 'humidade') {
-        // Permite vírgula decimal convertendo para ponto
         $numerico = str_replace(',', '.', $valor_limpo);
-        if (!is_numeric($numerico)) {
+        if (filter_var($numerico, FILTER_VALIDATE_FLOAT) === false) {
             return null;
         }
+
+        $val = (float) $numerico;
+        if ($id === 'humidade' && ($val < 0.0 || $val > 100.0)) {
+            return null;
+        }
+        if ($id === 'temperatura' && ($val < -50.0 || $val > 150.0)) {
+            return null;
+        }
+
         return $numerico;
     }
 
@@ -210,11 +217,11 @@ function gravar_estado_dispositivo($id, $valor, $hora = null)
         $hora_limpa = date('Y-m-d H:i:s');
     }
 
-    // Grava valor atual, hora atual e linha no ficheiro de histórico
+    // Grava valor atual, hora atual e linha no ficheiro de histórico (LF compatível com Linux)
     $ok_valor = file_put_contents($pasta . '/valor.txt', $valor_normalizado, LOCK_EX);
     $ok_hora  = file_put_contents($pasta . '/hora.txt', $hora_limpa, LOCK_EX);
 
-    $linha_log = $hora_limpa . ';' . $valor_normalizado . "\r\n";
+    $linha_log = $hora_limpa . ';' . $valor_normalizado . "\n";
     $ok_log    = file_put_contents($pasta . '/log.txt', $linha_log, FILE_APPEND | LOCK_EX);
 
     return ($ok_valor !== false && $ok_hora !== false && $ok_log !== false);
@@ -259,7 +266,6 @@ function ler_historico_dispositivo($id)
 
 /**
  * Calcula a apresentação visual (texto formatado, ícone e alerta Bootstrap) de um dispositivo.
- * Centraliza as regras de alerta para reutilização nos cartões e na tabela do dashboard.
  *
  * @param string $id
  * @param string $valor
@@ -267,6 +273,15 @@ function ler_historico_dispositivo($id)
  */
 function obter_estado_visual($id, $valor)
 {
+    if (!dispositivo_valido($id)) {
+        return [
+            'texto_valor'   => 'Inválido',
+            'icone'         => 'assets/light-off.png',
+            'alerta_texto'  => 'Desconhecido',
+            'alerta_classe' => 'text-bg-secondary',
+        ];
+    }
+
     $dispositivos = obter_dispositivos();
     $config = $dispositivos[$id];
 

@@ -1,8 +1,9 @@
 <?php
 /**
  * Dashboard principal da plataforma Restaurante Inteligente.
- * Apresenta em tempo real os sensores (MCU e SBC), permite controlar os atuadores,
- * exibe a última imagem capturada pela webcam e resume o estado global numa tabela.
+ * Apresenta em tempo real os sensores (MCU e SBC), permite ao gerente controlar
+ * os atuadores (modo de consulta para o funcionário), exibe a última captura da webcam
+ * e resume o estado global numa tabela.
  */
 
 session_start();
@@ -13,13 +14,35 @@ if (!isset($_SESSION['username'])) {
     exit();
 }
 
+// Garante que existe um token CSRF ativo na sessão
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 require_once __DIR__ . '/config/dispositivos.php';
 
-$dispositivos = obter_dispositivos();
+$dispositivos     = obter_dispositivos();
 $utilizador_atual = $_SESSION['username'];
+$eh_gerente       = ($utilizador_atual === 'gerente');
 
-// Processa cliques nos botões de controlo dos atuadores (Dashboard -> MCU / SBC)
+// Processa cliques nos botões de controlo dos atuadores (exclusivo do gerente)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'], $_POST['novo_estado'])) {
+    // Bloqueio real no servidor para impedir que o funcionário controle atuadores via POST direto
+    if (!$eh_gerente) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Acesso negado: apenas o gerente pode controlar os atuadores.';
+        exit();
+    }
+
+    // Valida o token CSRF para evitar pedidos forjados externos
+    $token_recebido = (string) ($_POST['csrf_token'] ?? '');
+    if (!hash_equals($_SESSION['csrf_token'], $token_recebido)) {
+        $_SESSION['erro_atuador'] = 'Pedido inválido. Atualize a página e tente novamente.';
+        header('Location: dashboard.php');
+        exit();
+    }
+
     $atuador     = trim((string) $_POST['atuador']);
     $novo_estado = strtoupper(trim((string) $_POST['novo_estado']));
 
@@ -29,13 +52,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'], $_POST['no
         $dispositivos[$atuador]['tipo'] === 'atuador' &&
         ($novo_estado === 'ON' || $novo_estado === 'OFF')
     ) {
-        gravar_estado_dispositivo($atuador, $novo_estado);
+        if (!gravar_estado_dispositivo($atuador, $novo_estado)) {
+            $_SESSION['erro_atuador'] = 'Não foi possível guardar o estado do atuador. Verifique as permissões de escrita em api/files/.';
+        }
     }
 
     // Padrão Post-Redirect-Get (PRG): evita reenvio do formulário no refresh automático
     header('Location: dashboard.php');
     exit();
 }
+
+// Lê e limpa eventual mensagem de erro da última ação de atuação
+$erro_atuador = $_SESSION['erro_atuador'] ?? '';
+unset($_SESSION['erro_atuador']);
 
 // Lê o estado atual e calcula a apresentação visual de todos os dispositivos
 $dados_dispositivos = [];
@@ -52,10 +81,10 @@ foreach ($dispositivos as $id => $info) {
 }
 
 // Prepara os dados da última captura da webcam
-$caminho_webcam_fs  = PASTA_FILES . '/webcam/captura.jpg';
-$webcam_disponivel  = file_exists($caminho_webcam_fs) && is_readable($caminho_webcam_fs);
-$webcam_hora        = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');
-$webcam_versao      = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs) : '0';
+$caminho_webcam_fs = PASTA_FILES . '/webcam/captura.jpg';
+$webcam_disponivel = file_exists($caminho_webcam_fs) && is_readable($caminho_webcam_fs);
+$webcam_hora       = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');
+$webcam_versao     = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs) : '0';
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -63,7 +92,7 @@ $webcam_versao      = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="5">
+    <meta http-equiv="refresh" content="10">
     <title>Dashboard — Restaurante Inteligente</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
@@ -91,6 +120,7 @@ $webcam_versao      = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
                     <span class="badge-utilizador">
                         Utilizador: <?php echo htmlspecialchars($utilizador_atual, ENT_QUOTES, 'UTF-8'); ?>
+                        (<?php echo $eh_gerente ? 'Controlo Total' : 'Consulta'; ?>)
                     </span>
                     <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
                 </div>
@@ -112,6 +142,12 @@ $webcam_versao      = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs
     </header>
 
     <main class="container pb-5">
+
+        <?php if ($erro_atuador !== ''): ?>
+            <div class="alert alert-danger mb-4" role="alert">
+                <?php echo htmlspecialchars($erro_atuador, ENT_QUOTES, 'UTF-8'); ?>
+            </div>
+        <?php endif; ?>
 
         <!-- Secção 1: Sensores (MCU e SBC) -->
         <section class="mb-4" aria-labelledby="titulo-sensores">
@@ -156,7 +192,7 @@ $webcam_versao      = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs
             </div>
         </section>
 
-        <!-- Secção 2: Atuadores (Controlo manual pelo Dashboard + Estado atual) -->
+        <!-- Secção 2: Atuadores (Controlo exclusivo do gerente; leitura para funcionário) -->
         <section class="mb-4" aria-labelledby="titulo-atuadores">
             <h2 id="titulo-atuadores" class="titulo-seccao h5 mb-3">Atuadores e Controlo Remoto</h2>
             <div class="row g-3">
@@ -185,18 +221,25 @@ $webcam_versao      = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs
                                     <?php echo htmlspecialchars($item['visual']['alerta_texto'], ENT_QUOTES, 'UTF-8'); ?>
                                 </span>
 
-                                <!-- Formulário de atuação direta a partir do dashboard -->
-                                <form action="dashboard.php" method="POST" class="d-flex gap-2 justify-content-center">
-                                    <input type="hidden" name="atuador" value="<?php echo htmlspecialchars($id, ENT_QUOTES, 'UTF-8'); ?>">
-                                    <button type="submit" name="novo_estado" value="ON"
-                                        class="btn btn-sm <?php echo $esta_ligado ? 'btn-success' : 'btn-outline-success'; ?>">
-                                        Ligar
-                                    </button>
-                                    <button type="submit" name="novo_estado" value="OFF"
-                                        class="btn btn-sm <?php echo !$esta_ligado ? 'btn-danger' : 'btn-outline-danger'; ?>">
-                                        Desligar
-                                    </button>
-                                </form>
+                                <?php if ($eh_gerente): ?>
+                                    <!-- Formulário de atuação direta (apenas gerente) -->
+                                    <form action="dashboard.php" method="POST" class="d-flex gap-2 justify-content-center">
+                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                                        <input type="hidden" name="atuador" value="<?php echo htmlspecialchars($id, ENT_QUOTES, 'UTF-8'); ?>">
+                                        <button type="submit" name="novo_estado" value="ON"
+                                            class="btn btn-sm <?php echo $esta_ligado ? 'btn-success' : 'btn-outline-success'; ?>">
+                                            Ligar
+                                        </button>
+                                        <button type="submit" name="novo_estado" value="OFF"
+                                            class="btn btn-sm <?php echo !$esta_ligado ? 'btn-danger' : 'btn-outline-danger'; ?>">
+                                            Desligar
+                                        </button>
+                                    </form>
+                                <?php else: ?>
+                                    <span class="badge text-bg-light border text-secondary px-3 py-2">
+                                        Apenas consulta (controlo exclusivo do gerente)
+                                    </span>
+                                <?php endif; ?>
                             </div>
 
                             <div class="card-footer d-flex justify-content-between align-items-center small">

@@ -152,9 +152,9 @@ body {
     height: 84px;
     border-radius: 50%;
     background-color: #f5a000;
-    border: 3px solid #f5a000;
-    box-shadow: inset 0 0 0 2px #751d0e, 0 8px 18px rgba(117, 29, 14, 0.28);
+    box-shadow: inset 0 0 0 2px #751d0e, 0 0 0 3px #f5a000, 0 8px 18px rgba(117, 29, 14, 0.28);
 }
+
 
 .icone-avatar-svg {
     width: 44px;
@@ -183,9 +183,6 @@ body {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.input-limpo::placeholder {
-    color: #9e7d5e;
-}
 
 .input-limpo:focus {
     background-color: #ffffff;

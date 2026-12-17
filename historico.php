@@ -2,7 +2,7 @@
 /**
  * Página de histórico individual para cada sensor e atuador do Restaurante Inteligente.
  * Recebe o identificador via GET (?dispositivo=...), valida contra a whitelist
- * e apresenta os registos do ficheiro log.txt do mais recente para o mais antigo.
+ * e apresenta até aos 100 registos mais recentes do ficheiro log.txt.
  */
 
 session_start();
@@ -15,23 +15,28 @@ if (!isset($_SESSION['username'])) {
 
 require_once __DIR__ . '/config/dispositivos.php';
 
-$dispositivos = obter_dispositivos();
+$dispositivos     = obter_dispositivos();
 $utilizador_atual = $_SESSION['username'];
+$eh_gerente       = ($utilizador_atual === 'gerente');
+$limite_registos  = 100;
 
 // Determina o dispositivo selecionado (por defeito, o primeiro da lista: temperatura)
-$dispositivo_id = trim((string) ($_GET['dispositivo'] ?? 'temperatura'));
+$dispositivo_id         = trim((string) ($_GET['dispositivo'] ?? 'temperatura'));
 $dispositivo_encontrado = dispositivo_valido($dispositivo_id);
 
 if ($dispositivo_encontrado) {
-    $info_dispositivo = $dispositivos[$dispositivo_id];
-    $estado_atual     = ler_estado_dispositivo($dispositivo_id);
-    $visual_atual     = obter_estado_visual($dispositivo_id, $estado_atual['valor']);
-    $registos         = ler_historico_dispositivo($dispositivo_id);
+    $info_dispositivo  = $dispositivos[$dispositivo_id];
+    $estado_atual      = ler_estado_dispositivo($dispositivo_id);
+    $visual_atual      = obter_estado_visual($dispositivo_id, $estado_atual['valor']);
+    $registos          = ler_historico_dispositivo($dispositivo_id);
+    $total_registos    = count($registos);
+    $registos_exibidos = array_slice($registos, 0, $limite_registos);
 } else {
-    $info_dispositivo = null;
-    $estado_atual     = ['valor' => '--', 'hora' => '--'];
-    $visual_atual     = null;
-    $registos         = [];
+    $info_dispositivo  = null;
+    $estado_atual      = ['valor' => '--', 'hora' => '--'];
+    $visual_atual      = null;
+    $total_registos    = 0;
+    $registos_exibidos = [];
 }
 ?>
 <!DOCTYPE html>
@@ -67,6 +72,7 @@ if ($dispositivo_encontrado) {
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
                     <span class="badge-utilizador">
                         Utilizador: <?php echo htmlspecialchars($utilizador_atual, ENT_QUOTES, 'UTF-8'); ?>
+                        (<?php echo $eh_gerente ? 'Controlo Total' : 'Consulta'; ?>)
                     </span>
                     <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
                 </div>
@@ -127,7 +133,10 @@ if ($dispositivo_encontrado) {
                                 <?php echo htmlspecialchars($info_dispositivo['descricao'], ENT_QUOTES, 'UTF-8'); ?>
                             </p>
                             <p class="mb-0 small text-muted">
-                                Total de registos guardados: <strong><?php echo count($registos); ?></strong>
+                                Total de registos guardados: <strong><?php echo $total_registos; ?></strong>
+                                <?php if ($total_registos > $limite_registos): ?>
+                                    (a apresentar os <?php echo $limite_registos; ?> mais recentes)
+                                <?php endif; ?>
                             </p>
                         </div>
                         <div class="text-md-end">
@@ -148,7 +157,7 @@ if ($dispositivo_encontrado) {
                 <h2 id="titulo-registos" class="titulo-seccao h5 mb-3">Registos Cronológicos (mais recentes primeiro)</h2>
                 <div class="card shadow-sm">
                     <div class="card-body p-0">
-                        <?php if (empty($registos)): ?>
+                        <?php if (empty($registos_exibidos)): ?>
                             <div class="p-4 text-center text-muted">
                                 Ainda não existem registos no histórico deste dispositivo.
                             </div>
@@ -164,7 +173,7 @@ if ($dispositivo_encontrado) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($registos as $indice => $registo): ?>
+                                        <?php foreach ($registos_exibidos as $indice => $registo): ?>
                                             <?php $visual_linha = obter_estado_visual($dispositivo_id, $registo['valor']); ?>
                                             <tr>
                                                 <td><?php echo $indice + 1; ?></td>
