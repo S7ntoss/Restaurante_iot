@@ -20,3 +20,5 @@
 2026-12-17 19:19:27 | gerente | LOGOUT | Sessão terminada | ::1
 2026-12-17 19:19:40 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
 2026-12-17 19:21:26 | funcionario | LOGOUT | Sessão terminada | ::1
+2026-12-17 20:03:09 | funcionario | LOGIN | Tentativa de login falhada | ::1
+2026-12-17 20:03:14 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
