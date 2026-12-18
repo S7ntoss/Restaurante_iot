@@ -1,0 +1,26 @@
+/* =========================================================
+   GALERIA — Histórico de capturas da câmara (galeria.php)
+   ========================================================= */
+
+.galeria-card {
+    border: 1px solid var(--cor-borda-suave);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.galeria-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(117, 29, 14, 0.12) !important;
+}
+
+.galeria-card .btn-outline-primary {
+    color: var(--cor-bordo);
+    border-color: var(--cor-dourado);
+}
+
+.galeria-card .btn-outline-primary:hover {
+    background-color: var(--cor-bordo);
+    border-color: var(--cor-bordo);
+    color: var(--cor-creme-claro);
+}

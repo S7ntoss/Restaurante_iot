@@ -14,10 +14,26 @@ if (!isset($_SESSION['username'])) {
 }
 
 require_once __DIR__ . '/config/dispositivos.php';
+require_once __DIR__ . '/config/credenciais.php';
 
 $dispositivos = obter_dispositivos();
 $utilizador_atual = $_SESSION['username'];
-$eh_gerente = ($utilizador_atual === 'gerente');
+$nivel_atual = obter_nivel_utilizador($utilizador_atual);
+$perfil_atual = obter_perfil_utilizador($utilizador_atual);
+$nomes_exibicao = [
+    'funcionario' => 'Funcionário',
+    'gerente'     => 'Gerente',
+    'admin'       => 'Admin',
+];
+$nome_utilizador_badge = $nomes_exibicao[$utilizador_atual] ?? ucfirst($utilizador_atual);
+
+
+if ($nivel_atual === 0) {
+    header('Location: logout.php');
+    exit();
+}
+
+$eh_admin = utilizador_tem_nivel($utilizador_atual, NIVEL_ADMIN);
 $limite_registos = 100;
 
 // Determina o dispositivo selecionado (por defeito, o primeiro da lista: temperatura)
@@ -46,9 +62,13 @@ if ($dispositivo_encontrado) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Histórico — Restaurante Inteligente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Pacifico&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/historico.css">
 </head>
 
 <body>
@@ -68,13 +88,17 @@ if ($dispositivo_encontrado) {
                     <a class="nav-link" href="dashboard.php">Dashboard</a>
                     <a class="nav-link active" aria-current="page"
                         href="historico.php?dispositivo=temperatura">Histórico</a>
+                    <a class="nav-link" href="galeria.php">Galeria</a>
+                    <?php if ($eh_admin): ?>
+                        <a class="nav-link" href="admin.php">Administração</a>
+                    <?php endif; ?>
                 </div>
 
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
                     <span class="badge-utilizador">
-                        Utilizador: <?php echo htmlspecialchars($utilizador_atual, ENT_QUOTES, 'UTF-8'); ?>
-                        (<?php echo $eh_gerente ? 'Controlo Total' : 'Consulta'; ?>)
-                    </span>
+    Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
+</span>
+
                     <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
                 </div>
             </div>
@@ -215,7 +239,6 @@ if ($dispositivo_encontrado) {
                 </div>
             </section>
         <?php endif; ?>
-
 
     </main>
 

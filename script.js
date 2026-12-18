@@ -13,8 +13,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const linhas = [...corpoTabela.querySelectorAll('tr')];
     const total  = linhas.length;
 
-    // Texto de cada linha em minúsculas e com espaços normalizados
-    const textos = linhas.map(l => l.textContent.toLowerCase().replace(/\s+/g, ' ').trim());
+    // Texto de cada linha em minúsculas + termos pesquisáveis "valor" e "estado"
+    const textos = linhas.map((l) => {
+        const textoBase = l.textContent.toLowerCase().replace(/\s+/g, ' ').trim();
+        const celulas = l.querySelectorAll('td');
+        const colValorEstado = (celulas[2]?.textContent ?? '').trim();
+        const colClassificacao = (celulas[3]?.textContent ?? '').trim();
+        const termosExtra = [];
+
+        if (/\d/.test(colValorEstado)) {
+            termosExtra.push('valor');
+        }
+
+        if (
+            colClassificacao !== '' ||
+            /^(ligado|desligado|detetado|sem movimento)$/i.test(colValorEstado)
+        ) {
+            termosExtra.push('estado');
+        }
+
+        return `${textoBase} ${termosExtra.join(' ')}`.trim();
+    });
 
     const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

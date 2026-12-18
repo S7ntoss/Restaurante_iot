@@ -22,3 +22,24 @@
 2026-12-17 19:21:26 | funcionario | LOGOUT | Sessão terminada | ::1
 2026-12-17 20:03:09 | funcionario | LOGIN | Tentativa de login falhada | ::1
 2026-12-17 20:03:14 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
+2026-12-18 14:23:17 | funcionario | LOGOUT | Sessão terminada | ::1
+2026-12-18 14:53:48 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
+2026-12-18 14:53:59 | funcionario | LOGOUT | Sessão terminada | ::1
+2026-12-18 14:54:13 | admin | LOGIN | Sessão iniciada com sucesso (Administração) | ::1
+2026-12-18 15:21:48 | admin | LOGOUT | Sessão terminada | ::1
+2026-12-18 15:21:59 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
+2026-12-18 15:26:35 | funcionario | LOGOUT | Sessão terminada | ::1
+2026-12-18 15:26:46 | admin | LOGIN | Sessão iniciada com sucesso (Administração) | ::1
+2026-12-18 15:38:48 | admin | LOGOUT | Sessão terminada | ::1
+2026-12-18 15:39:08 | funcionario | LOGIN | Tentativa de login falhada | ::1
+2026-12-18 15:39:12 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
+2026-12-18 15:39:49 | funcionario | LOGOUT | Sessão terminada | ::1
+2026-12-18 15:40:11 | gerente | LOGIN | Sessão iniciada com sucesso (Operação) | ::1
+2026-12-18 15:41:08 | gerente | LOGOUT | Sessão terminada | ::1
+2026-12-18 15:43:01 | admin | LOGIN | Sessão iniciada com sucesso (Administração) | ::1
+2026-12-18 15:43:12 | admin | GALERIA | Manutenção: eliminou captura_20261217_194338_3260.jpg | ::1
+2026-12-18 15:43:15 | admin | GALERIA | Manutenção: eliminou captura_20261217_185904_1331.jpg | ::1
+2026-12-18 15:43:27 | admin | GALERIA | Manutenção: eliminou captura_20261217_185559_3152.jpg | ::1
+2026-12-18 16:02:53 | admin | LOGOUT | Sessão terminada | ::1
+2026-12-18 16:03:03 | gerente | LOGIN | Sessão iniciada com sucesso (Operação) | ::1
+2026-12-18 16:03:40 | gerente | LOGOUT | Sessão terminada | ::1

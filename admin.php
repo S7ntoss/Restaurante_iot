@@ -20,13 +20,19 @@ require_once __DIR__ . '/config/sistema.php';
 $utilizador_atual = $_SESSION['username'];
 $nivel_atual = obter_nivel_utilizador($utilizador_atual);
 $perfil_atual = obter_perfil_utilizador($utilizador_atual);
+$nomes_exibicao = [
+    'funcionario' => 'Funcionário',
+    'gerente'     => 'Gerente',
+    'admin'       => 'Admin',
+];
+$nome_utilizador_badge = $nomes_exibicao[$utilizador_atual] ?? ucfirst($utilizador_atual);
+
 
 if ($nivel_atual === 0) {
     header('Location: logout.php');
     exit();
 }
 
-$pode_operar = utilizador_tem_nivel($utilizador_atual, NIVEL_OPERACAO);
 $eh_admin = utilizador_tem_nivel($utilizador_atual, NIVEL_ADMIN);
 
 // Bloqueia acesso de leitura a perfis abaixo do nível 3
@@ -111,9 +117,13 @@ $classes_categoria = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administração — Restaurante Inteligente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Pacifico&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/admin.css">
 </head>
 
 <body>
@@ -131,9 +141,7 @@ $classes_categoria = [
                 <div class="navbar-nav me-auto">
                     <a class="nav-link" href="dashboard.php">Dashboard</a>
                     <a class="nav-link" href="historico.php?dispositivo=temperatura">Histórico</a>
-                    <?php if ($pode_operar): ?>
-                        <a class="nav-link" href="galeria.php">Galeria</a>
-                    <?php endif; ?>
+                    <a class="nav-link" href="galeria.php">Galeria</a>
                     <?php if ($eh_admin): ?>
                         <a class="nav-link active" aria-current="page" href="admin.php">Administração</a>
                     <?php endif; ?>
@@ -141,9 +149,9 @@ $classes_categoria = [
 
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
                     <span class="badge-utilizador">
-                        Utilizador: <?php echo htmlspecialchars($utilizador_atual, ENT_QUOTES, 'UTF-8'); ?>
-                        (<?php echo htmlspecialchars($perfil_atual, ENT_QUOTES, 'UTF-8'); ?>)
-                    </span>
+    Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
+</span>
+
                     <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
                 </div>
             </div>
@@ -182,7 +190,7 @@ $classes_categoria = [
                 <h2 id="titulo-resumo-admin" class="titulo-seccao h5 mb-3">Resumo do Armazenamento</h2>
                 <div class="row g-3">
                     <div class="col-12 col-md-4">
-                        <div class="card h-100 shadow-sm text-center">
+                        <div class="card card-resumo-admin h-100 shadow-sm text-center">
                             <div class="card-body">
                                 <p class="text-muted small mb-1">Espaço ocupado em <code>api/files/</code></p>
                                 <p class="fs-4 fw-bold mb-0">
@@ -196,7 +204,7 @@ $classes_categoria = [
                     </div>
 
                     <div class="col-12 col-md-4">
-                        <div class="card h-100 shadow-sm text-center">
+                        <div class="card card-resumo-admin h-100 shadow-sm text-center">
                             <div class="card-body">
                                 <p class="text-muted small mb-1">Histórico da Câmara</p>
                                 <p class="fs-4 fw-bold mb-0"><?php echo (int) $num_imagens_hist; ?> / 20</p>
@@ -209,7 +217,7 @@ $classes_categoria = [
                     </div>
 
                     <div class="col-12 col-md-4">
-                        <div class="card h-100 shadow-sm text-center">
+                        <div class="card card-resumo-admin h-100 shadow-sm text-center">
                             <div class="card-body">
                                 <p class="text-muted small mb-1">Eventos de Auditoria</p>
                                 <p class="fs-4 fw-bold mb-0"><?php echo (int) $total_auditoria; ?></p>

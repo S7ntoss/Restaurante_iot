@@ -1,0 +1,146 @@
+/* =========================================================
+   BASE — Identidade visual partilhada (Restaurante Inteligente)
+   ========================================================= */
+
+:root {
+    --cor-bordo: #751d0e;
+    --cor-bordo-escuro: #591408;
+    --cor-coral: #e8322b;
+    --cor-coral-escuro: #b83227;
+    --cor-dourado: #c88f58;
+    --cor-ambar: #f5a000;
+    --cor-creme-fundo: #fdf7eb;
+    --cor-creme-claro: #fffaf0;
+    --cor-creme-card: #fff6e3;
+    --cor-texto: #282421;
+    --cor-texto-suave: #5c4033;
+    --cor-borda-suave: #e5d5bc;
+}
+
+body {
+    font-family: "Poppins", sans-serif;
+    background-color: var(--cor-creme-fundo);
+    color: var(--cor-texto);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Barra de navegação principal */
+.navbar-restaurante {
+    background-color: var(--cor-bordo);
+    border-bottom: 3px solid var(--cor-dourado);
+    box-shadow: 0 4px 12px rgba(40, 36, 33, 0.22);
+}
+
+.navbar-restaurante .navbar-brand {
+    font-family: "Pacifico", cursive;
+    font-weight: 400;
+    font-size: 1.35rem;
+    color: var(--cor-creme-claro);
+    letter-spacing: 0.4px;
+}
+
+.navbar-restaurante .navbar-brand:hover {
+    color: #ffe0a0;
+}
+
+.navbar-restaurante .nav-link {
+    color: #f3e2c7;
+    font-weight: 500;
+    font-size: 0.94rem;
+    transition: color 0.15s ease;
+}
+
+.navbar-restaurante .nav-link:hover,
+.navbar-restaurante .nav-link.active {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--cor-ambar);
+}
+
+.navbar-restaurante .navbar-toggler {
+    background-color: var(--cor-creme-claro);
+    border-color: var(--cor-dourado);
+}
+
+.badge-utilizador {
+    color: var(--cor-creme-claro);
+    background-color: var(--cor-bordo-escuro);
+    border: 1px solid var(--cor-dourado);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Cabeçalho institucional das páginas internas */
+.cabecalho-painel {
+    background-color: var(--cor-creme-card);
+    background-image: linear-gradient(180deg, #fffaf0 0%, #fff2d6 100%);
+    border-bottom: 2px solid var(--cor-borda-suave);
+}
+
+.cabecalho-painel h1 {
+    color: var(--cor-bordo);
+    font-weight: 700;
+}
+
+.cabecalho-painel .text-muted {
+    color: var(--cor-texto-suave) !important;
+}
+
+.logo-estg {
+    max-width: 210px;
+    width: 100%;
+    height: auto;
+}
+
+/* Títulos de cada secção */
+.titulo-seccao {
+    color: var(--cor-bordo);
+    font-weight: 700;
+    border-left: 4px solid var(--cor-coral);
+    padding-left: 12px;
+}
+
+/* Cartões base harmonizados com o tema */
+.card {
+    background-color: #ffffff;
+    border: 1px solid var(--cor-borda-suave);
+    border-radius: 12px;
+}
+
+.card-footer {
+    background-color: var(--cor-creme-claro);
+    border-top: 1px solid var(--cor-borda-suave);
+}
+
+/* Tabelas harmonizadas com o tema */
+.tabela-dispositivos thead th,
+.table thead th {
+    background-color: var(--cor-bordo);
+    color: var(--cor-creme-claro);
+    font-weight: 600;
+    border-bottom: 2px solid var(--cor-dourado);
+}
+
+.table-hover > tbody > tr:hover > * {
+    background-color: #fff6e5;
+}
+
+/* Inputs e selects em foco com a cor da marca */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--cor-coral-escuro);
+    box-shadow: 0 0 0 0.2rem rgba(184, 50, 39, 0.16);
+}
+
+/* Rodapé sólido colado ao fundo */
+.rodape-sistema {
+    margin-top: auto;
+    background-color: var(--cor-bordo);
+    color: #f3e2c7;
+    border-top: 3px solid var(--cor-dourado);
+}

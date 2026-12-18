@@ -1,0 +1,22 @@
+/* =========================================================
+   ADMIN — Diagnóstico técnico e auditoria (admin.php)
+   ========================================================= */
+
+.card-resumo-admin {
+    background-color: var(--cor-creme-claro);
+    border: 1px solid var(--cor-borda-suave);
+    border-top: 3px solid var(--cor-bordo);
+}
+
+.card-resumo-admin .fs-4 {
+    color: var(--cor-bordo);
+}
+
+.card-resumo-admin code,
+main code {
+    color: var(--cor-coral-escuro);
+}
+
+#filtro-categoria {
+    border-color: var(--cor-borda-suave);
+}

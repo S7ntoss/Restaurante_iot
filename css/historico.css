@@ -1,0 +1,57 @@
+/* =========================================================
+   HISTÓRICO — Consulta cronológica (historico.php)
+   ========================================================= */
+
+.seletor-historico {
+    background-color: var(--cor-creme-card);
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--cor-borda-suave);
+}
+
+.seletor-historico .btn-primary {
+    background-color: var(--cor-coral);
+    border-color: var(--cor-bordo);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.seletor-historico .btn-primary:hover {
+    background-color: var(--cor-coral-escuro);
+    border-color: var(--cor-bordo);
+}
+
+.seletor-historico .btn-outline-secondary {
+    color: var(--cor-texto);
+    border-color: var(--cor-dourado);
+    background-color: #ffffff;
+}
+
+.seletor-historico .btn-outline-secondary:hover {
+    background-color: var(--cor-bordo);
+    border-color: var(--cor-bordo);
+    color: var(--cor-creme-claro);
+}
+
+.sensor {
+    background-color: var(--cor-bordo);
+    color: var(--cor-creme-claro);
+    border-bottom: 2px solid var(--cor-dourado);
+}
+
+.atuador {
+    background-color: var(--cor-coral-escuro);
+    color: var(--cor-creme-claro);
+    border-bottom: 2px solid var(--cor-dourado);
+}
+
+.valor-destaque {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--cor-bordo);
+}
+
+.filtro-tabela {
+    min-width: 240px;
+    border-color: var(--cor-borda-suave);
+}

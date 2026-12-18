@@ -1,0 +1,72 @@
+/* =========================================================
+   DASHBOARD — Sensores, atuadores e webcam (dashboard.php)
+   ========================================================= */
+
+.card-dispositivo {
+    border: 1px solid var(--cor-borda-suave);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-dispositivo:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(117, 29, 14, 0.12) !important;
+}
+
+/* Cabeçalho de sensores em bordô */
+.sensor {
+    background-color: var(--cor-bordo);
+    color: var(--cor-creme-claro);
+    border-bottom: 2px solid var(--cor-dourado);
+}
+
+/* Cabeçalho de atuadores em vermelho coral */
+.atuador {
+    background-color: var(--cor-coral-escuro);
+    color: var(--cor-creme-claro);
+    border-bottom: 2px solid var(--cor-dourado);
+}
+
+.icone-dispositivo {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+}
+
+.valor-destaque {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--cor-bordo);
+}
+
+.link-historico {
+    color: var(--cor-coral-escuro);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link-historico:hover {
+    text-decoration: underline;
+    color: var(--cor-bordo);
+}
+
+/* Secção da Webcam */
+.card-webcam {
+    border: 1px solid var(--cor-borda-suave);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.webcam-header {
+    background-color: var(--cor-bordo);
+    color: var(--cor-creme-claro);
+    border-bottom: 2px solid var(--cor-dourado);
+}
+
+.imagem-webcam {
+    max-height: 420px;
+    width: auto;
+    border: 2px solid var(--cor-borda-suave);
+    border-radius: 8px;
+}

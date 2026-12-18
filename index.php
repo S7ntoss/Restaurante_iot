@@ -21,7 +21,7 @@ $username_introduzido = $_COOKIE['restaurante_user'] ?? '';
 $lembrar_ativo = isset($_COOKIE['restaurante_user']);
 
 // Processa o formulário apenas quando submetido por POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { 
     $username_introduzido = trim((string) ($_POST['username'] ?? ''));
     $password_introduzida = (string) ($_POST['password'] ?? '');
     $lembrar_ativo = isset($_POST['lembrar_utilizador']);
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Pacifico&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/login.css">
 </head>
 
 <body class="pagina-login">
@@ -129,15 +129,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <p class="subtitulo-login mb-0">Acesso à Plataforma IoT</p>
                         </div>
 
-                        <!-- Medalhão circular de utilizador em laranja com aro bordô -->
+                        
+                        <!-- Foto da pizza -->
                         <div class="avatar-login-wrapper text-center mb-4">
-                            <span class="avatar-circulo" aria-hidden="true">
-                                <svg class="icone-avatar-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <circle cx="12" cy="8.5" r="4"></circle>
-                                    <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"></path>
-                                </svg>
-                            </span>
+                            <img src="assets/pizza.png" alt="Restaurante Inteligente" class="pizza-logo-img">
                         </div>
+
 
                         <?php if ($erro_login !== ''): ?>
                             <div class="alert alert-danger py-2 small text-center mb-4 alerta-login" role="alert">
@@ -145,56 +142,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                         <?php endif; ?>
 
-                        <!-- Campo Utilizador em linha horizontal -->
-                        <div class="row align-items-center mb-3">
-                            <label for="username" class="col-sm-4 col-form-label label-horizontal">Utilizador:</label>
-                            <div class="col-sm-8">
-                                <div class="campo-com-icone">
-                                    <input
-                                        type="text"
-                                        class="form-control input-limpo"
-                                        id="username"
-                                        name="username"
-                                        value="<?php echo htmlspecialchars($username_introduzido, ENT_QUOTES, 'UTF-8'); ?>"
-                                        placeholder="funcionario, gerente ou admin"
-                                        autocomplete="username"
-                                        required
-                                    >
-                                    <span class="input-icone" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                            <circle cx="12" cy="8" r="4"></circle>
-                                            <path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"></path>
-                                        </svg>
-                                    </span>
-                                </div>
-                            </div>
+                        <!-- Campo Username vertical -->
+                        <div class="campo-login-vertical mb-3">
+                            <label for="username" class="label-vertical">Username</label>
+                            <input
+                                type="text"
+                                class="form-control input-vertical"
+                                id="username"
+                                name="username"
+                                value="<?php echo htmlspecialchars($username_introduzido, ENT_QUOTES, 'UTF-8'); ?>"
+                                placeholder="Username"
+                                autocomplete="username"
+                                required
+                            >
                         </div>
 
-                        <!-- Campo Palavra-passe em linha horizontal -->
-                        <div class="row align-items-center mb-3">
-                            <label for="password" class="col-sm-4 col-form-label label-horizontal">Palavra-passe:</label>
-                            <div class="col-sm-8">
-                                <div class="campo-com-icone">
-                                    <input
-                                        type="password"
-                                        class="form-control input-limpo"
-                                        id="password"
-                                        name="password"
-                                        placeholder="Introduza a palavra-passe"
-                                        autocomplete="current-password"
-                                        required
-                                    >
-                                    <span class="input-icone" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zm-7-3a2 2 0 0 1 4 0v3h-4V7z"></path>
-                                        </svg>
-                                    </span>
-                                </div>
+                        <!-- Campo Password vertical com botão mostrar/ocultar -->
+                        <div class="campo-login-vertical mb-3">
+                            <label for="password" class="label-vertical">Password</label>
+                            <div class="password-wrapper">
+                                <input
+                                    type="password"
+                                    class="form-control input-vertical input-vertical-password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Password"
+                                    autocomplete="current-password"
+                                    required
+                                >
+                                <button
+                                    type="button"
+                                    id="toggle-password"
+                                    class="btn-olho-password"
+                                    aria-label="Mostrar ou ocultar password"
+                                >
+                                    <svg id="icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"></path>
+                                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19"></path>
+                                        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                                    </svg>
+                                    <svg id="icon-eye-on" class="d-none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+
                             </div>
                         </div>
 
                         <!-- Opção Lembrar utilizador centrada -->
-                        <div class="d-flex justify-content-center mb-4 mt-2">
+                        <div class="d-flex justify-content-center mb-4 mt-3">
                             <div class="form-check">
                                 <input
                                     class="form-check-input check-restaurante"
@@ -224,6 +222,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
+    <script>
+    const inputPassword = document.getElementById('password');
+    const btnToggle = document.getElementById('toggle-password');
+    const iconEyeOff = document.getElementById('icon-eye-off');
+    const iconEyeOn = document.getElementById('icon-eye-on');
+
+    if (inputPassword && btnToggle && iconEyeOff && iconEyeOn) {
+        btnToggle.addEventListener('click', () => {
+            const estaOculta = inputPassword.type === 'password';
+            inputPassword.type = estaOculta ? 'text' : 'password';
+
+            iconEyeOff.classList.toggle('d-none', estaOculta);
+            iconEyeOn.classList.toggle('d-none', !estaOculta);
+
+            // Dispara uma animação rápida de escala no botão
+            btnToggle.classList.remove('animar-olho');
+            void btnToggle.offsetWidth; // reinicia a animação
+            btnToggle.classList.add('animar-olho');
+        });
+    }
+</script>
+
 </body>
 
 </html>
