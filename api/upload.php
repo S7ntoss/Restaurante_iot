@@ -149,11 +149,10 @@ file_put_contents($ficheiro_hora, date('Y-m-d H:i:s'), LOCK_EX);
 // Rotação do histórico: mantém apenas as 20 capturas mais recentes
 $entradas = @scandir($pasta_historico);
 if ($entradas !== false) {
-    $padrao = '/^captura_\d{8}_\d{6}_[a-f0-9]{4}\.(jpg|png)$/';
     $registos = array_values(array_filter(
         $entradas,
-        static function (string $nome) use ($padrao): bool {
-            return (bool) preg_match($padrao, $nome);
+        static function (string $nome): bool {
+            return (bool) preg_match(PADRAO_CAPTURA_WEBCAM, $nome);
         }
     ));
     sort($registos, SORT_STRING);

@@ -4,9 +4,9 @@
  * As palavras-passe são armazenadas exclusivamente através de hash (bcrypt), nunca em texto simples.
  *
  * Níveis de acesso:
- *  1 (Consulta)      - Dashboard e histórico apenas de leitura.
- *  2 (Operação)      - Nível 1 + controlo de atuadores + consulta da galeria.
- *  3 (Administração) - Nível 2 + painel de administração, limites, auditoria e manutenção.
+ *  1 (Consulta)      - Dashboard, histórico e galeria apenas de leitura.
+ *  2 (Operação)      - Nível 1 + controlo remoto de atuadores.
+ *  3 (Administração) - Nível 2 + painel de administração técnica, auditoria e manutenção da galeria.
  */
 
 define('NIVEL_CONSULTA', 1);
@@ -58,9 +58,23 @@ function obter_perfil_utilizador(string $username): string
 }
 
 /**
+ * Obtém o nome simplificado para exibição na barra de navegação.
+ */
+function obter_nome_exibicao_utilizador(string $username): string
+{
+    $nomes = [
+        'funcionario' => 'Funcionário',
+        'gerente'     => 'Gerente',
+        'admin'       => 'Admin',
+    ];
+
+    return $nomes[$username] ?? ucfirst($username);
+}
+
+/**
  * Verifica se o utilizador cumpre o nível mínimo exigido.
  */
-function utilizador_tem_nivel(string $username, int $nivel_minimo): bool
+function utilizador_tem_nivel(string $username, int$nivel_minimo): bool
 {
-    return obter_nivel_utilizador($username) >= $nivel_minimo;
+    return obter_nivel_utilizador($username) >=$nivel_minimo;
 }

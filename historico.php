@@ -1,8 +1,8 @@
 <?php
 /**
  * Página de histórico individual para cada sensor e atuador do Restaurante Inteligente.
- * Recebe o identificador via GET (?dispositivo=...), valida contra a whitelist
- * e apresenta até aos 100 registos mais recentes do ficheiro log.txt.
+ * Recebe o identificador via GET (?dispositivo=...), valida contra a whitelist,
+ * apresenta gráfico cronológico (Chart.js) e até aos 100 registos mais recentes de log.txt.
  */
 
 session_start();
@@ -19,14 +19,7 @@ require_once __DIR__ . '/config/credenciais.php';
 $dispositivos = obter_dispositivos();
 $utilizador_atual = $_SESSION['username'];
 $nivel_atual = obter_nivel_utilizador($utilizador_atual);
-$perfil_atual = obter_perfil_utilizador($utilizador_atual);
-$nomes_exibicao = [
-    'funcionario' => 'Funcionário',
-    'gerente'     => 'Gerente',
-    'admin'       => 'Admin',
-];
-$nome_utilizador_badge = $nomes_exibicao[$utilizador_atual] ?? ucfirst($utilizador_atual);
-
+$nome_utilizador_badge = obter_nome_exibicao_utilizador($utilizador_atual);
 
 if ($nivel_atual === 0) {
     header('Location: logout.php');
@@ -40,6 +33,8 @@ $limite_registos = 100;
 $dispositivo_id = trim((string) ($_GET['dispositivo'] ?? 'temperatura'));
 $dispositivo_encontrado = dispositivo_valido($dispositivo_id);
 
+$dados_grafico = null;
+
 if ($dispositivo_encontrado) {
     $info_dispositivo = $dispositivos[$dispositivo_id];
     $estado_atual = ler_estado_dispositivo($dispositivo_id);
@@ -47,6 +42,34 @@ if ($dispositivo_encontrado) {
     $registos = ler_historico_dispositivo($dispositivo_id);
     $total_registos = count($registos);
     $registos_exibidos = array_slice($registos, 0, $limite_registos);
+
+    // Prepara os pontos em ordem cronológica (mais antigo -> mais recente) para o Chart.js
+    if (!empty($registos_exibidos)) {
+        $registos_cronologicos = array_reverse($registos_exibidos);
+        $eh_numerico = ($dispositivo_id === 'temperatura' || $dispositivo_id === 'humidade');
+        $labels = [];
+        $valores = [];
+
+        foreach ($registos_cronologicos as $reg) {
+            $labels[] = $reg['hora'];
+            if ($eh_numerico) {
+                $valores[] = (float) str_replace(',', '.', $reg['valor']);
+            } elseif ($dispositivo_id === 'movimento') {
+                $valores[] = ($reg['valor'] === '1') ? 1 : 0;
+            } else {
+                $valores[] = (strtoupper($reg['valor']) === 'ON') ? 1 : 0;
+            }
+        }
+
+        $dados_grafico = [
+            'titulo'       => $info_dispositivo['nome'],
+            'unidade'      => $info_dispositivo['unidade'],
+            'eh_numerico'  => $eh_numerico,
+            'eh_movimento' => ($dispositivo_id === 'movimento'),
+            'labels'       => $labels,
+            'valores'      => $valores,
+        ];
+    }
 } else {
     $info_dispositivo = null;
     $estado_atual = ['valor' => '--', 'hora' => '--'];
@@ -64,7 +87,7 @@ if ($dispositivo_encontrado) {
     <title>Histórico — Restaurante Inteligente</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Pacifico&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Pacifico&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="css/base.css">
@@ -96,9 +119,8 @@ if ($dispositivo_encontrado) {
 
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
                     <span class="badge-utilizador">
-    Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
-</span>
-
+                        Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
                     <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
                 </div>
             </div>
@@ -110,13 +132,14 @@ if ($dispositivo_encontrado) {
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
             <div>
                 <h1 class="h2 mb-1">Histórico de Sensores e Atuadores</h1>
-                <p class="text-muted mb-0">
+                <p class="text-muted mb-2">
                     Consulta detalhada de todos os valores e alterações de estado registados.
                 </p>
+                <a href="dashboard.php" class="btn btn-outline-secondary btn-sm">
+                    &larr; Voltar ao Dashboard
+                </a>
             </div>
-            <a href="dashboard.php" class="btn btn-outline-secondary btn-sm">
-                &larr; Voltar ao Dashboard
-            </a>
+            <img src="assets/estg.png" class="logo-estg img-fluid" alt="Politécnico de Leiria — ESTG">
         </div>
     </header>
 
@@ -180,11 +203,25 @@ if ($dispositivo_encontrado) {
                 </div>
             </section>
 
+            <?php if ($dados_grafico !== null): ?>
+                <!-- Gráfico cronológico (Chart.js) -->
+                <section class="mb-4" aria-labelledby="titulo-grafico">
+                    <h2 id="titulo-grafico" class="titulo-seccao h5 mb-3">Evolução Temporal (Gráfico)</h2>
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="grafico-wrapper">
+                                <canvas id="grafico-historico" role="img"
+                                    aria-label="Gráfico cronológico de <?php echo htmlspecialchars($info_dispositivo['nome'], ENT_QUOTES, 'UTF-8'); ?>"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            <?php endif; ?>
+
             <!-- Tabela de registos do ficheiro log.txt -->
             <section aria-labelledby="titulo-registos">
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
-                    <h2 id="titulo-registos" class="titulo-seccao h5 mb-0">Registos Cronológicos (mais recentes primeiro)
-                    </h2>
+                    <h2 id="titulo-registos" class="titulo-seccao h5 mb-0">Registos Cronológicos (mais recentes primeiro)</h2>
                     <?php if (!empty($registos_exibidos)): ?>
                         <div class="d-flex align-items-center gap-2">
                             <span id="contador-filtro" class="small text-muted"></span>
@@ -252,6 +289,100 @@ if ($dispositivo_encontrado) {
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
     <script src="script.js"></script>
+
+    <?php if ($dados_grafico !== null): ?>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+        <script>
+            'use strict';
+
+            (() => {
+                const canvas = document.getElementById('grafico-historico');
+                if (!canvas || typeof Chart === 'undefined') return;
+
+                const cfg = <?php echo json_encode(
+                    $dados_grafico,
+                    JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+                ); ?>;
+
+                const corLinha = cfg.eh_numerico ? '#751d0e' : '#b83227';
+                const corFundo = cfg.eh_numerico ? 'rgba(117, 29, 14, 0.14)' : 'rgba(184, 50, 39, 0.14)';
+
+                const formatarEstado = (v) => {
+                    if (cfg.eh_movimento) {
+                        return v === 1 ? 'Detetado' : 'Sem movimento';
+                    }
+                    return v === 1 ? 'Ligado' : 'Desligado';
+                };
+
+                new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels: cfg.labels,
+                        datasets: [{
+                            label: cfg.unidade ? `${cfg.titulo} (${cfg.unidade})` : cfg.titulo,
+                            data: cfg.valores,
+                            borderColor: corLinha,
+                            backgroundColor: corFundo,
+                            borderWidth: 2.5,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            fill: true,
+                            tension: cfg.eh_numerico ? 0.25 : 0,
+                            stepped: !cfg.eh_numerico,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const val = ctx.parsed.y;
+                                        if (cfg.eh_numerico) {
+                                            return `${cfg.titulo}: ${val} ${cfg.unidade}`;
+                                        }
+                                        return `${cfg.titulo}: ${formatarEstado(val)}`;
+                                    },
+                                },
+                            },
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    maxTicksLimit: 8,
+                                    maxRotation: 0,
+                                },
+                            },
+                            y: cfg.eh_numerico
+                                ? {
+                                    title: {
+                                        display: true,
+                                        text: cfg.unidade,
+                                    },
+                                }
+                                : {
+                                    min: 0,
+                                    max: 1,
+                                    ticks: {
+                                        stepSize: 1,
+                                        callback: (val) => formatarEstado(val),
+                                    },
+                                },
+                        },
+                    },
+                });
+            })();
+        </script>
+    <?php endif; ?>
 
 </body>
 

@@ -2,7 +2,6 @@
 /**
  * Funções de administração técnica do sistema Restaurante Inteligente.
  * Persistência exclusivamente em ficheiros de texto simples (.txt), sem JSON/XML nem BD:
- *  - api/files/sistema/limites.txt   (limites de alerta em formato chave=valor)
  *  - api/files/sistema/auditoria.txt (registo acumulativo de ações críticas)
  */
 
@@ -11,7 +10,6 @@ if (!defined('PASTA_FILES')) {
 }
 
 define('PASTA_SISTEMA', PASTA_FILES . '/sistema');
-define('FICHEIRO_LIMITES', PASTA_SISTEMA . '/limites.txt');
 define('FICHEIRO_AUDITORIA', PASTA_SISTEMA . '/auditoria.txt');
 define('LIMITE_EXIBICAO_AUDITORIA', 100);
 
@@ -25,82 +23,6 @@ function garantir_pasta_sistema(): bool
     }
 
     return mkdir(PASTA_SISTEMA, 0755, true) || is_dir(PASTA_SISTEMA);
-}
-
-/**
- * Valores por omissão para os limites de alerta dos sensores ambientais.
- */
-function obter_limites_padrao(): array
-{
-    return [
-        'temp_min' => 15.0,
-        'temp_max' => 30.0,
-        'hum_min'  => 30.0,
-        'hum_max'  => 70.0,
-    ];
-}
-
-/**
- * Lê os limites de alerta guardados em limites.txt (formato chave=valor).
- * Devolve os valores por omissão para qualquer chave ausente ou inválida.
- */
-function ler_limites_alerta(): array
-{
-    $limites = obter_limites_padrao();
-
-    if (!is_file(FICHEIRO_LIMITES) || !is_readable(FICHEIRO_LIMITES)) {
-        return $limites;
-    }
-
-    $linhas = @file(FICHEIRO_LIMITES, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    if ($linhas === false) {
-        return $limites;
-    }
-
-    foreach ($linhas as $linha) {
-        $linha = trim($linha);
-        if ($linha === '' || strpos($linha, '#') === 0 || strpos($linha, '=') === false) {
-            continue;
-        }
-
-        [$chave, $valor] = explode('=', $linha, 2);
-        $chave = trim($chave);
-        $valor = str_replace(',', '.', trim($valor));
-
-        if (array_key_exists($chave, $limites) && is_numeric($valor)) {
-            $limites[$chave] = (float) $valor;
-        }
-    }
-
-    if ($limites['temp_min'] >= $limites['temp_max'] || $limites['hum_min'] >= $limites['hum_max']) {
-        return obter_limites_padrao();
-    }
-
-    return $limites;
-}
-
-/**
- * Grava os novos limites de alerta em limites.txt com bloqueio exclusivo.
- */
-function guardar_limites_alerta(array $novos): bool
-{
-    if (!garantir_pasta_sistema()) {
-        return false;
-    }
-
-    $padrao = obter_limites_padrao();
-    $linhas = [
-        '# Limites de alerta — Restaurante Inteligente',
-        '# Atualizado em: ' . date('Y-m-d H:i:s'),
-    ];
-
-    foreach (array_keys($padrao) as $chave) {
-        $valor = isset($novos[$chave]) ? (float) $novos[$chave] : $padrao[$chave];
-        $linhas[] = $chave . '=' . number_format($valor, 1, '.', '');
-    }
-
-    $conteudo = implode(PHP_EOL, $linhas) . PHP_EOL;
-    return file_put_contents(FICHEIRO_LIMITES, $conteudo, LOCK_EX) !== false;
 }
 
 /**

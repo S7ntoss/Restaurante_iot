@@ -105,6 +105,25 @@ body {
     padding-left: 12px;
 }
 
+/* Cabeçalhos partilhados de sensores, atuadores e valores em destaque */
+.sensor {
+    background-color: var(--cor-bordo);
+    color: var(--cor-creme-claro);
+    border-bottom: 2px solid var(--cor-dourado);
+}
+
+.atuador {
+    background-color: var(--cor-coral-escuro);
+    color: var(--cor-creme-claro);
+    border-bottom: 2px solid var(--cor-dourado);
+}
+
+.valor-destaque {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--cor-bordo);
+}
+
 /* Cartões base harmonizados com o tema */
 .card {
     background-color: #ffffff;

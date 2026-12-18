@@ -38,14 +38,7 @@ require_once __DIR__ . '/config/sistema.php';
 $dispositivos = obter_dispositivos();
 $utilizador_atual = $_SESSION['username'];
 $nivel_atual = obter_nivel_utilizador($utilizador_atual);
-$perfil_atual = obter_perfil_utilizador($utilizador_atual);
-
-$nomes_exibicao = [
-    'funcionario' => 'Funcionário',
-    'gerente'     => 'Gerente',
-    'admin'       => 'Admin',
-];
-$nome_utilizador_badge = $nomes_exibicao[$utilizador_atual] ?? ucfirst($utilizador_atual);
+$nome_utilizador_badge = obter_nome_exibicao_utilizador($utilizador_atual);
 
 // Termina sessões antigas ou de utilizadores que já não existam em credenciais.php
 if ($nivel_atual === 0) {
@@ -63,7 +56,7 @@ $pode_operar = utilizador_tem_nivel($utilizador_atual, NIVEL_OPERACAO);
 $eh_admin = utilizador_tem_nivel($utilizador_atual, NIVEL_ADMIN);
 
 // Processa controlo dos atuadores (gerente e admin), por Fetch API ou formulário normal
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'],$_POST['novo_estado'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'], $_POST['novo_estado'])) {
     // Bloqueio real no servidor para impedir que o funcionário controle atuadores via POST direto
     if (!$pode_operar) {
         http_response_code(403);
@@ -82,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'],$_POST['nov
 
     // Valida o token CSRF para evitar pedidos forjados externos
     $token_recebido = (string) ($_POST['csrf_token'] ?? '');
-    if (!hash_equals($_SESSION['csrf_token'],$token_recebido)) {
+    if (!hash_equals($_SESSION['csrf_token'], $token_recebido)) {
         if ($eh_pedido_json) {
             http_response_code(403);
             header('Content-Type: application/json; charset=utf-8');
@@ -97,14 +90,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'],$_POST['nov
         exit();
     }
 
-    $atuador = trim((string)$_POST['atuador']);
-    $novo_estado = strtoupper(trim((string)$_POST['novo_estado']));
+    $atuador = trim((string) $_POST['atuador']);
+    $novo_estado = strtoupper(trim((string) $_POST['novo_estado']));
 
     // Só permite alterar dispositivos válidos cujo tipo seja "atuador"
     if (
         !dispositivo_valido($atuador) ||
         $dispositivos[$atuador]['tipo'] !== 'atuador' ||
-        ($novo_estado !== 'ON' &&$novo_estado !== 'OFF')
+        ($novo_estado !== 'ON' && $novo_estado !== 'OFF')
     ) {
         if ($eh_pedido_json) {
             http_response_code(400);
@@ -116,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'],$_POST['nov
         exit();
     }
 
-    if (!gravar_estado_dispositivo($atuador,$novo_estado)) {
+    if (!gravar_estado_dispositivo($atuador, $novo_estado)) {
         if ($eh_pedido_json) {
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
@@ -131,7 +124,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'],$_POST['nov
         // Regista a alteração do atuador na auditoria (cobre tanto Fetch API como fallback POST)
         registar_auditoria($utilizador_atual, 'ATUADOR', "{$atuador} -> {$novo_estado}");
 
-        if ($eh_pedido_json) {$estado_atual = ler_estado_dispositivo($atuador);$visual_atual = obter_estado_visual($atuador,$estado_atual['valor']);
+        if ($eh_pedido_json) {
+            $estado_atual = ler_estado_dispositivo($atuador);
+            $visual_atual = obter_estado_visual($atuador, $estado_atual['valor']);
 
             header('Content-Type: application/json; charset=utf-8');
             header('Cache-Control: no-store');
@@ -158,12 +153,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atuador'],$_POST['nov
 }
 
 // Lê e limpa eventual mensagem de erro da última ação de atuação
-$erro_atuador =$_SESSION['erro_atuador'] ?? '';
+$erro_atuador = $_SESSION['erro_atuador'] ?? '';
 unset($_SESSION['erro_atuador']);
 
 // Lê o estado atual e calcula a apresentação visual de todos os dispositivos
 $dados_dispositivos = [];
-foreach ($dispositivos as$id => $info) {$estado = ler_estado_dispositivo($id);$visual = obter_estado_visual($id,$estado['valor']);
+foreach ($dispositivos as $id => $info) {
+    $estado = ler_estado_dispositivo($id);
+    $visual = obter_estado_visual($id, $estado['valor']);
 
     $dados_dispositivos[$id] = [
         'info'   => $info,
@@ -174,8 +171,10 @@ foreach ($dispositivos as$id => $info) {$estado = ler_estado_dispositivo($id);$v
 }
 
 // Prepara os dados da última captura da webcam
-$caminho_webcam_fs = PASTA_FILES . '/webcam/captura.jpg';$webcam_disponivel = file_exists($caminho_webcam_fs) && is_readable($caminho_webcam_fs);
-$webcam_hora = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');$webcam_versao = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs) : '0';
+$caminho_webcam_fs = PASTA_FILES . '/webcam/captura.jpg';
+$webcam_disponivel = file_exists($caminho_webcam_fs) && is_readable($caminho_webcam_fs);
+$webcam_hora = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');
+$webcam_versao = $webcam_disponivel ? (string) filemtime($caminho_webcam_fs) : '0';
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -186,7 +185,7 @@ $webcam_hora = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');$webc
     <title>Dashboard — Restaurante Inteligente</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Pacifico&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Pacifico&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="css/base.css">
@@ -217,9 +216,8 @@ $webcam_hora = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');$webc
 
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
                     <span class="badge-utilizador">
-    Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
-</span>
-
+                        Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
                     <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
                 </div>
             </div>
@@ -252,7 +250,7 @@ $webcam_hora = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');$webc
         <section class="mb-4" aria-labelledby="titulo-sensores">
             <h2 id="titulo-sensores" class="titulo-seccao h5 mb-3">Sensores em Tempo Real</h2>
             <div class="row g-3">
-                <?php foreach ($dados_dispositivos as $id =>$item): ?>
+                <?php foreach ($dados_dispositivos as $id => $item): ?>
                     <?php if ($item['info']['tipo'] !== 'sensor') {
                         continue;
                     } ?>
@@ -301,7 +299,7 @@ $webcam_hora = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');$webc
         <section class="mb-4" aria-labelledby="titulo-atuadores">
             <h2 id="titulo-atuadores" class="titulo-seccao h5 mb-3">Atuadores e Controlo Remoto</h2>
             <div class="row g-3">
-                <?php foreach ($dados_dispositivos as $id =>$item): ?>
+                <?php foreach ($dados_dispositivos as $id => $item): ?>
                     <?php if ($item['info']['tipo'] !== 'atuador') {
                         continue;
                     } ?>
@@ -384,18 +382,15 @@ $webcam_hora = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');$webc
                     </div>
                 </div>
                 <div class="card-body text-center">
-                    <?php if ($webcam_disponivel): ?>
-                        <img id="camara-imagem"
-                            src="api/files/webcam/captura.jpg?t=<?php echo htmlspecialchars($webcam_versao, ENT_QUOTES, 'UTF-8'); ?>"
-                            data-mtime="<?php echo htmlspecialchars($webcam_versao, ENT_QUOTES, 'UTF-8'); ?>"
-                            alt="Última imagem capturada pela webcam do restaurante"
-                            class="imagem-webcam img-fluid rounded">
-                    <?php else: ?>
-                        <img id="camara-imagem"
-                            data-mtime="0"
-                            alt="Última imagem capturada pela webcam do restaurante"
-                            class="imagem-webcam img-fluid rounded" hidden>
-                    <?php endif; ?>
+                    <div id="camara-wrapper">
+                        <?php if ($webcam_disponivel): ?>
+                            <img id="camara-imagem"
+                                src="api/files/webcam/captura.jpg?t=<?php echo htmlspecialchars($webcam_versao, ENT_QUOTES, 'UTF-8'); ?>"
+                                data-mtime="<?php echo htmlspecialchars($webcam_versao, ENT_QUOTES, 'UTF-8'); ?>"
+                                alt="Última imagem capturada pela webcam do restaurante"
+                                class="imagem-webcam img-fluid rounded">
+                        <?php endif; ?>
+                    </div>
 
                     <div id="camara-vazio" class="py-4 text-muted"<?php echo $webcam_disponivel ? ' hidden' : ''; ?>>
                         <p class="mb-1 fw-semibold">Ainda não existe nenhuma imagem capturada.</p>
@@ -427,7 +422,7 @@ $webcam_hora = ler_ficheiro_seguro(PASTA_FILES . '/webcam/hora.txt', '--');$webc
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($dados_dispositivos as $id =>$item): ?>
+                                <?php foreach ($dados_dispositivos as $id => $item): ?>
                                     <tr data-dispositivo="<?php echo htmlspecialchars($id, ENT_QUOTES, 'UTF-8'); ?>">
                                         <td class="fw-semibold">
                                             <?php echo htmlspecialchars($item['info']['nome'], ENT_QUOTES, 'UTF-8'); ?>

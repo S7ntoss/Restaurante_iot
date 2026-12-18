@@ -20,13 +20,7 @@ require_once __DIR__ . '/config/sistema.php';
 $utilizador_atual = $_SESSION['username'];
 $nivel_atual = obter_nivel_utilizador($utilizador_atual);
 $perfil_atual = obter_perfil_utilizador($utilizador_atual);
-$nomes_exibicao = [
-    'funcionario' => 'Funcionário',
-    'gerente'     => 'Gerente',
-    'admin'       => 'Admin',
-];
-$nome_utilizador_badge = $nomes_exibicao[$utilizador_atual] ?? ucfirst($utilizador_atual);
-
+$nome_utilizador_badge = obter_nome_exibicao_utilizador($utilizador_atual);
 
 if ($nivel_atual === 0) {
     header('Location: logout.php');
@@ -58,7 +52,7 @@ if ($eh_admin) {
         $entradas = @scandir($pasta_webcam_hist);
         if ($entradas !== false) {
             foreach ($entradas as $nome) {
-                if (preg_match('/^captura_\d{8}_\d{6}_[a-f0-9]{4}\.(jpg|png)$/', $nome)) {
+                if (preg_match(PADRAO_CAPTURA_WEBCAM, $nome)) {
                     $num_imagens_hist++;
                 }
             }
@@ -76,11 +70,11 @@ if ($eh_admin) {
             : $uso_disp['ficheiros'] . ' ficheiro(s)';
 
         $estado_pastas[] = [
-            'nome'      => $info['nome'] . ' (' . $id . ')',
-            'existe'    => is_dir($pasta_disp),
-            'escrita'   => is_dir($pasta_disp) && is_writable($pasta_disp),
-            'tamanho'   => formatar_bytes($uso_disp['bytes']),
-            'detalhe'   => $detalhe_log,
+            'nome'    => $info['nome'] . ' (' . $id . ')',
+            'existe'  => is_dir($pasta_disp),
+            'escrita' => is_dir($pasta_disp) && is_writable($pasta_disp),
+            'tamanho' => formatar_bytes($uso_disp['bytes']),
+            'detalhe' => $detalhe_log,
         ];
     }
 
@@ -119,7 +113,7 @@ $classes_categoria = [
     <title>Administração — Restaurante Inteligente</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Pacifico&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Pacifico&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="css/base.css">
@@ -149,9 +143,8 @@ $classes_categoria = [
 
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
                     <span class="badge-utilizador">
-    Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
-</span>
-
+                        Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
                     <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
                 </div>
             </div>

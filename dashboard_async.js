@@ -13,7 +13,7 @@
 
     const indicadorEstado = document.getElementById('estado-sync');
     const alertaErro = document.getElementById('alerta-erro-atuador');
-    const imgCamara = document.getElementById('camara-imagem');
+    const camaraWrapper = document.getElementById('camara-wrapper');
     const camaraVazio = document.getElementById('camara-vazio');
     const horaCamara = document.getElementById('camara-hora');
 
@@ -84,11 +84,23 @@
     };
 
     const atualizarCamara = (camara) => {
+        let imgCamara = document.getElementById('camara-imagem');
+
         if (!camara || !camara.existe) {
             if (imgCamara) imgCamara.hidden = true;
             if (camaraVazio) camaraVazio.hidden = false;
             if (horaCamara) horaCamara.textContent = 'Último envio: --';
             return;
+        }
+
+        // Cria o elemento <img> apenas quando existir uma captura válida
+        if (!imgCamara && camaraWrapper) {
+            imgCamara = document.createElement('img');
+            imgCamara.id = 'camara-imagem';
+            imgCamara.alt = 'Última imagem capturada pela webcam do restaurante';
+            imgCamara.className = 'imagem-webcam img-fluid rounded';
+            imgCamara.dataset.mtime = '0';
+            camaraWrapper.appendChild(imgCamara);
         }
 
         const mtimeStr = String(camara.mtime);

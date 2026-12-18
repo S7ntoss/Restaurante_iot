@@ -10,6 +10,9 @@ date_default_timezone_set('Europe/Lisbon');
 // Caminho absoluto para a pasta onde ficam os ficheiros .txt dos dispositivos
 define('PASTA_FILES', dirname(__DIR__) . '/api/files');
 
+// Padrão oficial de nomeação das capturas guardadas no histórico da webcam
+define('PADRAO_CAPTURA_WEBCAM', '/^captura_(\d{8})_(\d{6})_([a-f0-9]{4})\.(jpg|png)$/');
+
 /**
  * Devolve a lista oficial (whitelist) de sensores e atuadores do projeto.
  *

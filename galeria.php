@@ -18,14 +18,7 @@ require_once __DIR__ . '/config/sistema.php';
 
 $utilizador_atual = $_SESSION['username'];
 $nivel_atual = obter_nivel_utilizador($utilizador_atual);
-$perfil_atual = obter_perfil_utilizador($utilizador_atual);
-$nomes_exibicao = [
-    'funcionario' => 'Funcionário',
-    'gerente'     => 'Gerente',
-    'admin'       => 'Admin',
-];
-$nome_utilizador_badge = $nomes_exibicao[$utilizador_atual] ?? ucfirst($utilizador_atual);
-
+$nome_utilizador_badge = obter_nome_exibicao_utilizador($utilizador_atual);
 
 if ($nivel_atual === 0) {
     header('Location: logout.php');
@@ -41,7 +34,6 @@ if (empty($_SESSION['csrf_token'])) {
 
 $pasta_historico_rel = 'api/files/webcam/historico';
 $pasta_historico_fs = PASTA_FILES . '/webcam/historico';
-$padrao_ficheiro = '/^captura_(\d{8})_(\d{6})_([a-f0-9]{4})\.(jpg|png)$/';
 
 // Processa eliminação individual ou limpeza do histórico (exclusivo do admin)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'])) {
@@ -72,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'])) {
         ];
     } elseif ($acao === 'eliminar') {
         $nome_pedido = basename((string) ($_POST['ficheiro'] ?? ''));
-        if (preg_match($padrao_ficheiro, $nome_pedido)) {
+        if (preg_match(PADRAO_CAPTURA_WEBCAM, $nome_pedido)) {
             $caminho_real = realpath($pasta_historico_fs . '/' . $nome_pedido);
             $prefixo = $base_real . DIRECTORY_SEPARATOR;
 
@@ -107,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'])) {
 
         if ($entradas !== false) {
             foreach ($entradas as $nome) {
-                if (!preg_match($padrao_ficheiro, $nome)) {
+                if (!preg_match(PADRAO_CAPTURA_WEBCAM, $nome)) {
                     continue;
                 }
                 $caminho_real = realpath($pasta_historico_fs . '/' . $nome);
@@ -144,7 +136,7 @@ if (is_dir($pasta_historico_fs)) {
     if ($entradas !== false) {
         $validos = [];
         foreach ($entradas as $nome) {
-            if (preg_match($padrao_ficheiro, $nome, $m)) {
+            if (preg_match(PADRAO_CAPTURA_WEBCAM, $nome, $m)) {
                 $validos[] = [$nome, $m];
             }
         }
@@ -186,7 +178,7 @@ if (is_dir($pasta_historico_fs)) {
     <title>Galeria de Capturas — Restaurante Inteligente</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Pacifico&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Pacifico&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="css/base.css">
@@ -216,9 +208,8 @@ if (is_dir($pasta_historico_fs)) {
 
                 <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
                     <span class="badge-utilizador">
-    Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
-</span>
-
+                        Utilizador: <?php echo htmlspecialchars($nome_utilizador_badge, ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
                     <a href="logout.php" class="btn btn-outline-light btn-sm">Logout</a>
                 </div>
             </div>

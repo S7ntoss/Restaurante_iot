@@ -47,7 +47,7 @@
 
         /**
          * Converte e redimensiona a foto para JPEG (máx. 1280px)
-         * para cumprir sempre o formato e o limite de 5 MB do api/upload.php.
+         * para cumprir sempre o formato e o limite de 1000 kB do api/upload.php.
          */
         const converterParaJpeg = (ficheiro, larguraMax = 1280, qualidade = 0.85) =>
             new Promise((resolve, reject) => {

@@ -14,30 +14,10 @@
     box-shadow: 0 8px 20px rgba(117, 29, 14, 0.12) !important;
 }
 
-/* Cabeçalho de sensores em bordô */
-.sensor {
-    background-color: var(--cor-bordo);
-    color: var(--cor-creme-claro);
-    border-bottom: 2px solid var(--cor-dourado);
-}
-
-/* Cabeçalho de atuadores em vermelho coral */
-.atuador {
-    background-color: var(--cor-coral-escuro);
-    color: var(--cor-creme-claro);
-    border-bottom: 2px solid var(--cor-dourado);
-}
-
 .icone-dispositivo {
     width: 68px;
     height: 68px;
     object-fit: contain;
-}
-
-.valor-destaque {
-    font-size: 1.55rem;
-    font-weight: 700;
-    color: var(--cor-bordo);
 }
 
 .link-historico {

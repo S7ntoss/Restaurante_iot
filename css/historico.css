@@ -1,5 +1,5 @@
 /* =========================================================
-   HISTÓRICO — Consulta cronológica (historico.php)
+   HISTÓRICO — Consulta cronológica e gráficos (historico.php)
    ========================================================= */
 
 .seletor-historico {
@@ -33,22 +33,10 @@
     color: var(--cor-creme-claro);
 }
 
-.sensor {
-    background-color: var(--cor-bordo);
-    color: var(--cor-creme-claro);
-    border-bottom: 2px solid var(--cor-dourado);
-}
-
-.atuador {
-    background-color: var(--cor-coral-escuro);
-    color: var(--cor-creme-claro);
-    border-bottom: 2px solid var(--cor-dourado);
-}
-
-.valor-destaque {
-    font-size: 1.55rem;
-    font-weight: 700;
-    color: var(--cor-bordo);
+.grafico-wrapper {
+    position: relative;
+    height: 280px;
+    width: 100%;
 }
 
 .filtro-tabela {
