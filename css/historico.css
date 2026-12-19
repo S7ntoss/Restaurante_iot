@@ -3,34 +3,34 @@
    ========================================================= */
 
 .seletor-historico {
-    background-color: var(--cor-creme-card);
+    background-color: #fff6e3;
     padding: 14px;
     border-radius: 10px;
-    border: 1px solid var(--cor-borda-suave);
+    border: 1px solid #e5d5bc;
 }
 
 .seletor-historico .btn-primary {
-    background-color: var(--cor-coral);
-    border-color: var(--cor-bordo);
+    background-color: #e8322b;
+    border-color: #751d0e;
     color: #ffffff;
     font-weight: 600;
 }
 
 .seletor-historico .btn-primary:hover {
-    background-color: var(--cor-coral-escuro);
-    border-color: var(--cor-bordo);
+    background-color: #b83227;
+    border-color: #751d0e;
 }
 
 .seletor-historico .btn-outline-secondary {
-    color: var(--cor-texto);
-    border-color: var(--cor-dourado);
+    color: #282421;
+    border-color: #c88f58;
     background-color: #ffffff;
 }
 
 .seletor-historico .btn-outline-secondary:hover {
-    background-color: var(--cor-bordo);
-    border-color: var(--cor-bordo);
-    color: var(--cor-creme-claro);
+    background-color: #751d0e;
+    border-color: #591408;
+    color: #fffaf0;
 }
 
 .grafico-wrapper {
@@ -41,5 +41,5 @@
 
 .filtro-tabela {
     min-width: 240px;
-    border-color: var(--cor-borda-suave);
+    border-color: #e5d5bc;
 }

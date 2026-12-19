@@ -3,20 +3,20 @@
    ========================================================= */
 
 .card-resumo-admin {
-    background-color: var(--cor-creme-claro);
-    border: 1px solid var(--cor-borda-suave);
-    border-top: 3px solid var(--cor-bordo);
+    background-color: #fffaf0;
+    border: 1px solid #e5d5bc;
+    border-top: 3px solid #751d0e;
 }
 
 .card-resumo-admin .fs-4 {
-    color: var(--cor-bordo);
+    color: #751d0e;
 }
 
 .card-resumo-admin code,
 main code {
-    color: var(--cor-coral-escuro);
+    color: #b83227;
 }
 
 #filtro-categoria {
-    border-color: var(--cor-borda-suave);
+    border-color: #e5d5bc;
 }

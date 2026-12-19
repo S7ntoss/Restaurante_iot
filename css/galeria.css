@@ -3,7 +3,7 @@
    ========================================================= */
 
 .galeria-card {
-    border: 1px solid var(--cor-borda-suave);
+    border: 1px solid #e5d5bc;
     border-radius: 12px;
     overflow: hidden;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -15,12 +15,12 @@
 }
 
 .galeria-card .btn-outline-primary {
-    color: var(--cor-bordo);
-    border-color: var(--cor-dourado);
+    color: #751d0e;
+    border-color: #c88f58;
 }
 
 .galeria-card .btn-outline-primary:hover {
-    background-color: var(--cor-bordo);
-    border-color: var(--cor-bordo);
-    color: var(--cor-creme-claro);
+    background-color: #751d0e;
+    border-color: #591408;
+    color: #fffaf0;
 }
