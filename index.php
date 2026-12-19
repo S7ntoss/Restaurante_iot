@@ -21,7 +21,7 @@ $username_introduzido = $_COOKIE['restaurante_user'] ?? '';
 $lembrar_ativo = isset($_COOKIE['restaurante_user']);
 
 // Processa o formulário apenas quando submetido por POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST') { 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username_introduzido = trim((string) ($_POST['username'] ?? ''));
     $password_introduzida = (string) ($_POST['password'] ?? '');
     $lembrar_ativo = isset($_POST['lembrar_utilizador']);
@@ -37,17 +37,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $dados_utilizador = $utilizadores[$username_introduzido];
 
         // Guarda ou limpa o cookie apenas com o nome de utilizador (nunca guarda a palavra-passe)
-        if ($lembrar_ativo) {
-            setcookie('restaurante_user', $username_introduzido, time() + (30 * 24 * 60 * 60), '/', '', false, true);
-        } else {
-            setcookie('restaurante_user', '', time() - 3600, '/', '', false, true);
-        }
+        setcookie('restaurante_user', $lembrar_ativo ? $username_introduzido : '', [
+            'expires'  => $lembrar_ativo ? time() + (30 * 24 * 60 * 60) : time() - 3600,
+            'path'     => '/',
+            'secure'   => false,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
 
         // Regenera o ID da sessão para prevenir ataques de session fixation
         session_regenerate_id(true);
         $_SESSION['username'] = $username_introduzido;
-        $_SESSION['nivel']    = $dados_utilizador['nivel'];
-        $_SESSION['perfil']   = $dados_utilizador['perfil'];
 
         // Regista o login bem-sucedido no ficheiro auditoria.txt
         registar_auditoria(
@@ -129,12 +129,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <p class="subtitulo-login mb-0">Acesso à Plataforma IoT</p>
                         </div>
 
-                        
                         <!-- Foto da pizza -->
                         <div class="avatar-login-wrapper text-center mb-4">
                             <img src="assets/pizza.png" alt="Restaurante Inteligente" class="pizza-logo-img">
                         </div>
-
 
                         <?php if ($erro_login !== ''): ?>
                             <div class="alert alert-danger py-2 small text-center mb-4 alerta-login" role="alert">
@@ -187,7 +185,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <circle cx="12" cy="12" r="3"></circle>
                                     </svg>
                                 </button>
-
                             </div>
                         </div>
 
@@ -223,26 +220,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
     <script>
-    const inputPassword = document.getElementById('password');
-    const btnToggle = document.getElementById('toggle-password');
-    const iconEyeOff = document.getElementById('icon-eye-off');
-    const iconEyeOn = document.getElementById('icon-eye-on');
+        'use strict';
 
-    if (inputPassword && btnToggle && iconEyeOff && iconEyeOn) {
-        btnToggle.addEventListener('click', () => {
-            const estaOculta = inputPassword.type === 'password';
-            inputPassword.type = estaOculta ? 'text' : 'password';
+        const inputPassword = document.getElementById('password');
+        const btnToggle = document.getElementById('toggle-password');
+        const iconEyeOff = document.getElementById('icon-eye-off');
+        const iconEyeOn = document.getElementById('icon-eye-on');
 
-            iconEyeOff.classList.toggle('d-none', estaOculta);
-            iconEyeOn.classList.toggle('d-none', !estaOculta);
+        if (inputPassword && btnToggle && iconEyeOff && iconEyeOn) {
+            btnToggle.addEventListener('click', () => {
+                const estaOculta = inputPassword.type === 'password';
+                inputPassword.type = estaOculta ? 'text' : 'password';
 
-            // Dispara uma animação rápida de escala no botão
-            btnToggle.classList.remove('animar-olho');
-            void btnToggle.offsetWidth; // reinicia a animação
-            btnToggle.classList.add('animar-olho');
-        });
-    }
-</script>
+                iconEyeOff.classList.toggle('d-none', estaOculta);
+                iconEyeOn.classList.toggle('d-none', !estaOculta);
+
+                // Dispara uma animação rápida de escala no botão
+                btnToggle.classList.remove('animar-olho');
+                void btnToggle.offsetWidth;
+                btnToggle.classList.add('animar-olho');
+            });
+        }
+    </script>
 
 </body>
 

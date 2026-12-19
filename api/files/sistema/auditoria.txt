@@ -48,3 +48,7 @@
 2026-12-18 16:38:55 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
 2026-12-18 16:39:09 | funcionario | LOGOUT | Sessão terminada | ::1
 2026-12-18 16:39:25 | admin | LOGIN | Sessão iniciada com sucesso (Administração) | ::1
+2026-12-19 00:05:50 | admin | LOGOUT | Sessão terminada | ::1
+2026-12-19 00:05:57 | funcionario | LOGIN | Sessão iniciada com sucesso (Consulta) | ::1
+2026-12-19 00:26:08 | funcionario | LOGOUT | Sessão terminada | ::1
+2026-12-19 00:32:14 | admin | LOGIN | Sessão iniciada com sucesso (Administração) | ::1

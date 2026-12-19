@@ -3,7 +3,7 @@
    ========================================================= */
 
 .card-dispositivo {
-    border: 1px solid var(--cor-borda-suave);
+    border: 1px solid #e5d5bc;
     border-radius: 12px;
     overflow: hidden;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -21,32 +21,32 @@
 }
 
 .link-historico {
-    color: var(--cor-coral-escuro);
+    color: #b83227;
     font-weight: 600;
     text-decoration: none;
 }
 
 .link-historico:hover {
     text-decoration: underline;
-    color: var(--cor-bordo);
+    color: #751d0e;
 }
 
 /* Secção da Webcam */
 .card-webcam {
-    border: 1px solid var(--cor-borda-suave);
+    border: 1px solid #e5d5bc;
     border-radius: 12px;
     overflow: hidden;
 }
 
 .webcam-header {
-    background-color: var(--cor-bordo);
-    color: var(--cor-creme-claro);
-    border-bottom: 2px solid var(--cor-dourado);
+    background-color: #751d0e;
+    color: #fffaf0;
+    border-bottom: 2px solid #c88f58;
 }
 
 .imagem-webcam {
     max-height: 420px;
     width: auto;
-    border: 2px solid var(--cor-borda-suave);
+    border: 2px solid #e5d5bc;
     border-radius: 8px;
 }
